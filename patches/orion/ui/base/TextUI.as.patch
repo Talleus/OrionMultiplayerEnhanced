@@ -1,0 +1,97 @@
+--- a/orion/ui/base/TextUI.as
++++ b/orion/ui/base/TextUI.as
+@@ -3,7 +3,9 @@
+    import flash.display.DisplayObjectContainer;
+    import flash.text.TextField;
+    import flash.text.TextFormat;
++   import flash.text.Font;
+    import orion.ui.UI;
++   import utils.Fonts;
+ 
+    public class TextUI extends UI
+    {
+@@ -15,6 +17,49 @@
+       protected var _textField:TextField;
+ 
+       protected var _textFormat:TextFormat;
++
++      private var _fontRole:int = 0;
++      private var _requestedFontSize:int = 12;
++      private var _thaiSizeMultiplier:Number = 1.3;
++      private static var _embeddedFonts:Object = {};
++
++      private function rememberFont(name:String) : void
++      {
++         this._fontRole = name == Fonts.ZANTROKE ? 1 : (name == Fonts.AVDIRA ? 2 : (name == Fonts.IFLASH ? 3 : 0));
++      }
++
++      protected function prepareTextFont() : void
++      {
++         if(this._fontRole == 0) return;
++         var name:String = this._fontRole == 1 ? Fonts.ZANTROKE : (this._fontRole == 2 ? Fonts.AVDIRA : Fonts.IFLASH);
++         this._textFormat.font = name;
++         this._textFormat.size = Context.app._choosedLanguage == "ti" ? this._requestedFontSize * this._thaiSizeMultiplier : this._requestedFontSize;
++         this._textField.embedFonts = true;
++         var font:Font = _embeddedFonts[name] as Font;
++         if(font == null)
++         {
++            for each(var candidate:Font in Font.enumerateFonts(false))
++            {
++               if(candidate.fontName == name) { font = candidate; _embeddedFonts[name] = font; break; }
++            }
++         }
++         if(font != null && !font.hasGlyphs(this._text.replace(/[\r\n\t]/g," ")))
++         {
++            this._textFormat.font = "Segoe UI";
++            this._textField.embedFonts = false;
++         }
++      }
++
++      public static function refreshLanguage(root:DisplayObjectContainer) : void
++      {
++         var text:TextUI = root as TextUI;
++         if(text != null) { text.prepareTextFont(); text.invalidate(); }
++         for(var index:int = 0; index < root.numChildren; index++)
++         {
++            var child:DisplayObjectContainer = root.getChildAt(index) as DisplayObjectContainer;
++            if(child != null) refreshLanguage(child);
++         }
++      }
+ 
+       public function TextUI(param1:DisplayObjectContainer, param2:int = 0, param3:int = 0)
+       {
+@@ -87,6 +132,7 @@
+ 
+       public function setSystemFont(param1:String, param2:int, param3:uint = 0) : TextUI
+       {
++         this._fontRole = 0;
+          this._textFormat.font = param1;
+          this._textFormat.size = param2;
+          this._textFormat.color = param3;
+@@ -97,6 +143,9 @@
+ 
+       public function setFont(param1:String, param2:int, param3:uint = 0) : TextUI
+       {
++         this.rememberFont(param1);
++         this._requestedFontSize = param2;
++         this._thaiSizeMultiplier = 1.3;
+          if(Context.app._choosedLanguage == "ti")
+          {
+             this._textFormat.size = param2 * 1.3;
+@@ -130,6 +179,7 @@
+ 
+       public function setFontName(param1:String) : TextUI
+       {
++         this.rememberFont(param1);
+          this._textFormat.font = param1;
+          invalidate();
+          return this;
+@@ -137,6 +187,8 @@
+ 
+       public function setFontSize(param1:int) : TextUI
+       {
++         this._requestedFontSize = param1;
++         this._thaiSizeMultiplier = 2;
+          if(Context.app._choosedLanguage == "ti")
+          {
+             this._textFormat.size = param1 * 2;

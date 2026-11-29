@@ -1,0 +1,29 @@
+--- a/orion/InventoryBase.as
++++ b/orion/InventoryBase.as
+@@ -20,16 +20,16 @@
+ 
+       protected function arrayToItems(param1:Array, param2:Vector.<ItemStack>) : void
+       {
+-         var _loc4_:Array = null;
+-         var _loc3_:int = 0;
+-         while(_loc3_ < param1.length)
+-         {
+-            _loc4_ = param1[_loc3_];
+-            if(_loc4_ != null)
+-            {
+-               param2[_loc3_] = new ItemStack(Item.ITEMS[_loc4_[0]],_loc4_[1],_loc4_[2]);
+-            }
+-            _loc3_++;
++         if(param1 == null || param1.length > param2.length) throw new Error("Invalid inventory size");
++         for(var index:int = 0; index < param2.length; index++)
++         {
++            if(index >= param1.length || param1[index] == null) param2[index] = null;
++            else
++            {
++               var stack:Array = param1[index] as Array;
++               if(stack == null || stack.length != 3 || int(stack[0]) < 1 || int(stack[0]) >= Item.ITEMS.length || Item.ITEMS[int(stack[0])] == null) throw new Error("Invalid inventory item");
++               param2[index] = new ItemStack(Item.ITEMS[int(stack[0])],int(stack[1]),int(stack[2]));
++            }
+          }
+       }
+ 

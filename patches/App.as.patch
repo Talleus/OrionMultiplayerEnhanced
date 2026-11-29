@@ -61,7 +61,15 @@
           this.Steamworks.addEventListener(SteamEvent.STEAM_RESPONSE,this.onSteamResponse);
           this.Steamworks.addOverlayWorkaround(stage,true);
           NativeApplication.nativeApplication.addEventListener(Event.EXITING,this.onExit);
-@@ -560,22 +571,83 @@
+@@ -352,6 +363,7 @@
+          {
+             this.lobby.updateLanguageLogo(param1);
+          }
++         TextUI.refreshLanguage(stage);
+       }
+ 
+       private function createConsole() : Console
+@@ -560,22 +572,83 @@
  
        private function showLobby() : void
        {
@@ -146,7 +154,7 @@
           if(this.lobby != null)
           {
              this.lobby.dispose();
-@@ -586,25 +658,291 @@
+@@ -586,25 +659,291 @@
  
        private function runGame() : void
        {
@@ -414,7 +422,7 @@
 +      private function startDecodedMultiplayerGame(param1:ByteArray) : void
 +      {
 +         var _loc3_:Object;
-+         var _loc1_:Object = this.getActiveProfileData();
++         var _loc1_:Object = this.multiplayer != null && this.multiplayer.isClient ? this.multiplayer.clientProfile : this.getActiveProfileData();
 +         var _loc2_:Object = this.getStoredActiveProfileData();
 +         this.gameProcess.prepareGameProcess(GameType.SURVIVAL,PlanetType.EARTH);
 +         param1.position = 0;
@@ -445,7 +453,7 @@
           this.gameProcess.prepareGameProcess(GameType.SURVIVAL,PlanetType.EARTH);
           this.gameProcess.createNewWorld(playerData,function():void
           {
-@@ -645,6 +983,7 @@
+@@ -645,6 +984,7 @@
  
        private function overrideCustomizeIfNeeded(param1:Object) : void
        {
@@ -453,7 +461,7 @@
           if(Context.savedCustomize == null)
           {
              return;
-@@ -655,10 +994,620 @@
+@@ -655,10 +995,622 @@
           param1.hair = _loc2_.hair;
           param1.head = _loc2_.head;
           param1.hair_color = _loc2_.hair_color;
@@ -465,6 +473,7 @@
 +
 +      public function saveCurrentProfile() : void
 +      {
++         if(Context.world != null && Context.world.player != null && Context.world.player.networkId > 1) return;
 +         var _loc2_:SharedObject;
 +         var _loc3_:Array;
 +         var _loc4_:int;
@@ -728,7 +737,7 @@
 +            _loc5_ = _loc4_.data.world as ByteArray;
 +            _loc7_ = {
 +               "id":"world_" + int(_loc3_) + "_s",
-+               "name":(this._choosedLanguage == "ru" ? "МИР 1" : "WORLD 1"),
++               "name":"WORLD 1",
 +               "createdAt":_loc3_,
 +               "modifiedAt":_loc3_,
 +               "lastPlayedAt":0
@@ -781,7 +790,7 @@
 +         if(param1.length == 0)
 +         {
 +            _loc2_ = this.getSingleWorlds();
-+            param1 = this._choosedLanguage == "ru" ? "МИР " + (_loc2_.length + 1) : "WORLD " + (_loc2_.length + 1);
++            param1 = "WORLD " + (_loc2_.length + 1);
 +         }
 +         if(param1.length > 20)
 +         {
@@ -870,7 +879,7 @@
 +            _loc6_ = new Date().time;
 +            _loc3_.push({
 +               "id":"world_" + int(_loc6_) + "_s",
-+               "name":(this._choosedLanguage == "ru" ? "МИР 1" : "WORLD 1"),
++               "name":"WORLD 1",
 +               "createdAt":_loc6_,
 +               "modifiedAt":_loc6_,
 +               "lastPlayedAt":0
@@ -928,6 +937,7 @@
 +
 +      public function saveActiveSingleWorld() : void
 +      {
++         if(Context.world != null && Context.world.player != null && Context.world.player.networkId > 1) return;
 +         var _loc1_:ByteArray;
 +         var _loc2_:SharedObject;
 +         var _loc3_:Object;
@@ -1074,7 +1084,7 @@
           var _loc2_:String = null;
           var _loc4_:Error = null;
           var _loc5_:ErrorEvent = null;
-@@ -676,17 +1625,51 @@
+@@ -676,17 +1628,51 @@
           {
              _loc2_ = "[unknown error]";
           }
@@ -1128,7 +1138,7 @@
           var _loc1_:Object = SettingsProvider.getSettings();
           if(_loc1_.sound != undefined)
           {
-@@ -705,23 +1688,27 @@
+@@ -705,23 +1691,27 @@
           this.showErrorDialog(Text.getValue("error_game_init"));
        }
  
@@ -1170,7 +1180,7 @@
           }
        }
  
-@@ -1660,6 +2647,15 @@
+@@ -1660,6 +2650,15 @@
  
        private function onExit(param1:Event) : void
        {

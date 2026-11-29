@@ -1,0 +1,18 @@
+--- a/Text.as
++++ b/Text.as
+@@ -15,6 +15,15 @@
+ 
+       public static function init(param1:String) : void
+       {
++         // Repair two missing newline escapes in the bundled Thai story.
++         if(Context.app != null && Context.app._choosedLanguage == "ti")
++         {
++            var slash:String = String.fromCharCode(92);
++            var firstWord:String = String.fromCharCode(0x0e21,0x0e31,0x0e19);
++            var secondWord:String = String.fromCharCode(0x0e04,0x0e38,0x0e13);
++            param1 = param1.split(slash + firstWord).join(slash + "n" + firstWord);
++            param1 = param1.split(slash + secondWord).join(slash + "n" + secondWord);
++         }
+          _labels = JSON.parse(param1);
+       }
+ 

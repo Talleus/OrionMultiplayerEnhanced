@@ -32,7 +32,9 @@ Export the supported **unmodified** SWF with the pinned FFDec, then apply the co
 python tools\source_patches.py --base-export local\original-export\scripts --output local\sources
 ```
 
-`source-manifest.json` covers all 8 new and 47 changed classes. Canonical original hashes, exact hunk context, and output hashes are checked before materialization. Full original exports stay private in ignored `local/`.
+`source-manifest.json` covers all 8 new and 51 changed classes. Canonical original hashes, exact hunk context, and output hashes are checked before materialization. Full original exports stay private in ignored `local/`.
+
+After editing `locales/mod-ui.json`, run `python tools\sync_localization.py` before materializing or recompiling its updated `MultiplayerPageUI` source. `python tools\sync_localization.py --check` verifies that all seven language catalogs are embedded. See [localization](LOCALIZATION.md).
 
 Edit a materialized source, then compile selected classes:
 

@@ -27,6 +27,7 @@ The offline installer contains the complete working modified edition and its AIR
 
 - Single-player and multiplayer world flows, world selection, and save integration.
 - Character selection and player profile improvements.
+- Main menu, single-player, multiplayer, worlds, profiles, and added interface translated into all seven supported languages, using the matching embedded Zantroke font where glyphs are available.
 - Direct-IP / LAN multiplayer, host lobby, player list, and world selection.
 - Lobby and in-game chat, a chat bubble button, and typing indicators.
 - Host-controlled return from a world to the same lobby room.
@@ -35,7 +36,7 @@ The offline installer contains the complete working modified edition and its AIR
 - Fullscreen map controls, hover labels, facing-aware portrait markers, and X-Ray commands.
 - Green Back buttons inside network/world panels; **Back is beside Connect** on the join panel.
 
-The installer includes the complete current set of changes: all 8 new classes and all 47 modified original classes. Multiplayer is one part of this edition. Version **1.0** is still in active development. Implemented features have different levels of runtime validation; see the [test matrix and limitations](docs/TESTING.md).
+The installer includes the complete current set of changes: all 8 new classes and all 51 modified original classes. Multiplayer is one part of this edition. Version **1.0** is still in active development. Implemented features have different levels of runtime validation; see the [test matrix and limitations](docs/TESTING.md).
 
 ## Play together
 
@@ -52,7 +53,7 @@ The host grants/revokes roles with `/op <player>` and `/deop <player>`. Operator
 
 ## Source and builds
 
-Included: **all 8 new AS3 classes and patches for all 47 changed original classes**, covering application, world, inventory, and UI integration. Original source exports and assets remain local to the owner's game. Source patches have verified before/after hashes.
+Included: **all 8 new AS3 classes and patches for all 51 changed original classes**, covering application, world, inventory, and UI integration. Original source exports and assets remain local to the owner's game. Source patches have verified before/after hashes. See [in-game localization](docs/LOCALIZATION.md).
 
 | Directory | Contents |
 | --- | --- |

@@ -1,11 +1,12 @@
 # Chat commands
 
-Use `/help [1..4]` in the development build. Player selectors accept the supported ID/name form; `me` and `@s` refer to the authenticated command sender. Host-only restrictions are enforced on the host. Operator roles last until disconnection and can be revoked immediately.
+Use `/help [1..4]` in multiplayer chat. Player selectors accept the supported ID/name form; `me` and `@s` refer to the authenticated command sender. Host-only restrictions are enforced on the host. Operator roles last until disconnection and can be revoked immediately.
 
 | Command | Purpose |
 | --- | --- |
 | `/list`, `/ops` | List players/operators |
 | `/op <player>`, `/deop <player>` | Host grants/revokes operator |
+| `/importprofile <player>` | In the lobby, host copies a guest’s validated appearance, level, and inventory into that world |
 | `/give <player> <itemId or name> [count]` | Give items |
 | `/xp <player> <amount>` | Change XP |
 | `/level <player> <level or +N or -N>` | Set/change level |
@@ -25,3 +26,5 @@ Use `/help [1..4]` in the development build. Player selectors accept the support
 | `/clear [player] [itemId]`, `/repair [player]` | Host-only inventory operations |
 
 Operators cannot grant/revoke operator, edit inventories with host-only commands, or kick/ban/kill/teleport the host. A text inventory listing is not a graphical inventory editor. Command behavior still needs the real-client tests in TESTING.md.
+
+A guest starts with a separate empty network inventory. Import only players you trust; host approval does not authenticate their local copy. The guest’s local profile and saves remain isolated from world inventory changes.

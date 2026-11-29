@@ -91,9 +91,10 @@ package orion.multiplayer
       public function broadcast(param1:int, param2:int, param3:ByteArray = null, param4:NetworkConnection = null) : void
       {
          var _loc5_:NetworkConnection = null;
-         for each(_loc5_ in this._connections)
+         var requiresWorld:Boolean = param1 == MultiplayerProtocol.SNAPSHOT || param1 == MultiplayerProtocol.CREATURE_SPAWN || param1 == MultiplayerProtocol.CREATURE_REMOVE || param1 == MultiplayerProtocol.TILE_PATCH || param1 == MultiplayerProtocol.DYNAMIC_WORLD_STATE || param1 == MultiplayerProtocol.INVENTORY_SYNC || param1 == MultiplayerProtocol.PROJECTILE_SPAWN || param1 == MultiplayerProtocol.TREASURE_OPEN_RESULT;
+         for each(_loc5_ in this._connections.concat())
          {
-            if(_loc5_ != param4 && _loc5_.connected)
+            if(_loc5_ != param4 && _loc5_.connected && _loc5_.authenticated && (!requiresWorld || _loc5_.worldReady))
             {
                _loc5_.send(param1,param2,param3);
             }
@@ -102,7 +103,12 @@ package orion.multiplayer
 
       private function onConnect(param1:ServerSocketConnectEvent) : void
       {
-         var _loc2_:NetworkConnection = new NetworkConnection(param1.socket);
+         if(this._connections.length >= MultiplayerProtocol.MAX_CONNECTIONS)
+         {
+            param1.socket.close();
+            return;
+         }
+         var _loc2_:NetworkConnection = new NetworkConnection(param1.socket,true);
          this._connections.push(_loc2_);
          _loc2_.packetSignal.add(function(param1:NetworkPacket):void
          {

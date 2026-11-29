@@ -1,0 +1,20 @@
+--- a/orion/ui/base/LabelUI.as
++++ b/orion/ui/base/LabelUI.as
+@@ -85,6 +85,7 @@
+ 
+       override protected function update() : void
+       {
++         this.prepareTextFont();
+          _textFormat.align = this._align;
+          _textField.defaultTextFormat = _textFormat;
+          _textField.wordWrap = this._wordWrap;
+@@ -125,7 +126,8 @@
+             }
+             else
+             {
+-               _textField.height = _height - _textField.y;
++               // Some embedded fonts have taller accents than the reserved label box.
++               _textField.height = Math.max(_height - _textField.y,_textField.textHeight + 4);
+             }
+          }
+       }

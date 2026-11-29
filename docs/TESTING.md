@@ -1,39 +1,44 @@
-# Test status — 2026-11-27
+# Validation - 2026-11-29
 
-## Confirmed in earlier local testing
+## Source and build checks
 
-- Main menu and network lobby render after import/runtime fixes.
-- Chat bubble opens chat; protocol bot joins as player 2.
-- Lobby typing indicator is visible.
-- World initialization and bot WORLD_READY exchange work.
-- Host X-Ray can be toggled and X-Ray state reaches the bot.
-- Fullscreen map opens.
+- All 28 Python tests pass: binary/source patch integrity, malformed bundles and paths, conservative uninstall, shortcut/registration rollback, and localization completeness.
+- All 8 new classes and 51 original-class patches materialize from the pinned original export with exact context and SHA-256 verification.
+- FFDec 26.2.1 compiled the 19 changed classes. They were exported back from the final SWF; required imports and the font, heartbeat, and Thai parsing fixes are present.
+- The final SWF passes CWS decompression and declared-length checks. The developer binary delta passes a complete reconstruction round trip.
+- The embedded catalog matches all 251 entries in `locales/mod-ui.json`, with all seven translations and matching placeholders.
 
-## Confirmed in the release preparation
+## Runtime interface checks
 
-- Join buttons are in the same row: Connect on the left, Back on the right.
-- Both button source positions were lowered from y=146 to y=156.
-- The join panel divider moved with the button row.
-- FFDec compilation, complete SWF decompression/length validation, and exported-class read-back pass.
-- All 55 source changes materialize with exact context and SHA-256 checks; a selected class recompiles through the public tooling.
-- 18 automated tests pass, covering source/binary patch validation, source-independent installation, archive/file corruption, path traversal, and conservative uninstall.
-- The standalone Setup EXE installs with `--destination` only, with no external source folder or patch input. All owned files match their recorded SHA-256 hashes.
-- The same EXE removes the smoke-test installation completely. All existing save files remain byte-for-byte unchanged through install and uninstall.
-- Graphical setup installs the game in a separate chosen folder and creates desktop/Start menu shortcuts and Windows Apps registration.
-- `Uninstall.exe` is present in the installed game folder and matches the verified installer.
-- The renamed installed launcher starts successfully with its bundled runtime and renders the character/profile interface.
+Private, instrumented copies use separate AIR save namespaces. These hooks are excluded from the distributed game.
 
-The join-button positions above are verified in the compiled code. The initial release preparation did not treat that code inspection as a complete visual playthrough.
+- Menu coverage: home, worlds, profiles, multiplayer, connection, and host panels in English, Russian, French, Spanish, Vietnamese, Thai, and Chinese at 1280x720 and 1920x1080 (84 screens). The final French home, worlds, profile, multiplayer, and join screens were visually checked; the original embedded Zantroke family is active for French, Russian, and Spanish, with dedicated embedded families for Vietnamese, Thai, and Chinese.
+- Pause coverage: single-player and host controls in the same seven languages and two resolutions (28 screens).
+- Checks collect expected captions, font glyph coverage, and text-field bounds, alongside screenshots. All 84 screens reported zero missing labels, missing glyphs, or clipped text. A separate French join-panel run verifies that both buttons sit centered inside the shared solid lower shelf after layout settles.
+- The Thai text loader repairs two malformed escapes in the original resource, retaining the translated story.
+
+This checks panel construction and language switching. It is not a complete playthrough, and does not establish that every original quest or gameplay overlay has been visually checked.
+
+## Network checks
+
+- Two real AIR processes connected as host and French-language client in isolated namespaces. Both stayed connected past the previous 30-second idle timeout.
+- Operator grant/revoke, unauthorized command denial, host protection, X-Ray permission, and translated command replies were observed.
+- Eight bounded loopback probes passed: fragmented handshake, no broadcasts to unauthenticated peers, spoofed host ID cannot grant OP, chat before handshake rejected, oversized header rejected, replayed sequence rejected, premature world-ready rejected, and chat flood rejected.
+
+These tests did not complete a shared world playthrough. The remaining gameplay scenarios are listed below.
+
+## Packaged installer checks
+
+The final standalone EXE is checked in a fresh QA destination: all 50 owned-file checksums, the installed SWF against `payload/manifest.json`, and the bundled `Uninstall.exe` against the setup executable. Clean uninstall removes that installation; a separate preservation run retains an added file and modified documentation. Original saves, the existing game installation, registration, and shortcuts are compared with a fresh pre-test baseline.
+
+Graphical wizard layout, shortcut creation, Windows Apps registration, and installed launch were checked during the earlier release preparation. The refreshed package uses the same wizard design. Unattended final-package tests do not claim a new manual GUI walkthrough.
 
 ## Gameplay checks still outstanding
 
-- Real client plus host: OP grant/revoke, denied unauthorized requests, sender-ID spoof resistance.
-- Operator protection for the host and host-only inventory commands.
-- Stop world: both clients return to the same room, connection survives, restart works.
-- Fullscreen/minimap portraits have no circle and mirror with facing.
-- In-game map hover labels, typing expiry/animation, moving X-Ray updates.
-- Back navigation on all changed panels and narrow window layouts.
+- Stop a live world: both peers return to the same room, remain connected, and restart together.
+- Inventory import, transfers, drops, combat, creatures, and projectiles throughout a real shared world.
+- Fullscreen/minimap portraits mirror correctly without a circle during movement.
+- Map hover labels, typing expiry/animation, and moving X-Ray updates during play.
+- Full navigation at additional window sizes and aspect ratios.
 
-The user also reported that the installed version works. That report is separate from the automated and directly observed checks above. Version 1.0 remains in active development, with the remaining gameplay scenarios disclosed rather than claimed as passed.
-
-Known unrelated historical crash logs include a language-switch JSON.parse issue. Do not claim an entirely clean crash log without comparing fresh entries.
+The bundled AIR 30 runtime remains old. Version 1.0 is still in active development; these checks do not establish public-server readiness or complete regression coverage.

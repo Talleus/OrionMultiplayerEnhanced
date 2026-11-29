@@ -1,6 +1,6 @@
 --- a/orion/ui/lobby/PlayPageUI.as
 +++ b/orion/ui/lobby/PlayPageUI.as
-@@ -1,114 +1,604 @@
+@@ -1,114 +1,585 @@
  package orion.ui.lobby
  {
 +   import assets.Images;
@@ -231,13 +231,13 @@
 +         this._bgPanel.mouseEnabled = false;
 +         this._bgPanel.addChild(new Bitmap(getPanelBackground(260,484)));
 +         addChild(this._bgPanel);
-+         this._worldsTitle = new LabelUI(this).setAutoSize(false).setAlign(LabelUI.CENTER_ALIGN).setVerticalAlign(LabelUI.MIDDLE_ALIGN).setText(ru ? "МИРЫ" : "WORLDS").setFont(Fonts.ZANTROKE,24,16777215).addFilter(UIStyle.BLACK_STROKE_FILTER).addFilter(UIStyle.BLACK_SHADOW_FILTER).setSize(260,34) as LabelUI;
++         this._worldsTitle = new LabelUI(this).setAutoSize(false).setAlign(LabelUI.CENTER_ALIGN).setVerticalAlign(LabelUI.MIDDLE_ALIGN).setText(MultiplayerPageUI.loc("WORLDS")).setFont(Fonts.ZANTROKE,24,16777215).addFilter(UIStyle.BLACK_STROKE_FILTER).addFilter(UIStyle.BLACK_SHADOW_FILTER).setSize(260,34) as LabelUI;
 +         this._worldButtons = new Vector.<ButtonUI>(5,true);
 +         this._worldGearButtons = new Vector.<ButtonUI>(5,true);
 +         var i:int = 0;
 +         while(i < 5)
 +         {
-+            this._worldButtons[i] = new ButtonUI(this).setTextFont(Fonts.ZANTROKE,14,16777215).setTextFilters(UIStyle.BLACK_STROKE_FILTER).setImage(Images.BUTTON_SET_AVATAR).setMargin(0,2).setSize(190,49) as ButtonUI;
++            this._worldButtons[i] = new ButtonUI(this).setTextSystemFont("Segoe UI",14,16777215).setTextFontBold(true).setTextFilters(UIStyle.BLACK_STROKE_FILTER).setImage(Images.BUTTON_SET_AVATAR).setMargin(0,2).setSize(190,49) as ButtonUI;
 +            this._worldButtons[i].tag = i;
 +            this._worldButtons[i].mouseChildren = false;
 +            this._worldGearButtons[i] = new ButtonUI(this).setImage(getGearButtonImage()).setSize(25,25) as ButtonUI;
@@ -246,9 +246,9 @@
 +            this._worldGearButtons[i].visible = false;
 +            i++;
 +         }
-+         this._newWorldButton = new ButtonUI(this).setText(ru ? "+ НОВЫЙ МИР" : "+ NEW WORLD").setTextFont(Fonts.ZANTROKE,14,16777215).setTextFilters(UIStyle.BLACK_STROKE_FILTER).setImage(Images.BUTTON_SET_AVATAR).setMargin(0,2).setSize(190,49) as ButtonUI;
-+         this._deleteWorldButton = new ButtonUI(this).setText(ru ? "УДАЛИТЬ МИР" : "DELETE WORLD").setTextFont(Fonts.ZANTROKE,14,16777215).setTextFilters(UIStyle.BLACK_STROKE_FILTER).setImage(Images.BUTTON_SET_AVATAR).setMargin(0,2).setSize(190,49) as ButtonUI;
-+         this._panelBackButton = new ButtonUI(this).setText(ru ? "НАЗАД" : "BACK").setTextFont(Fonts.ZANTROKE,14,16777215).setTextFilters(UIStyle.BLACK_STROKE_FILTER).setImage(Images.BUTTON_SET_AVATAR).setMargin(0,2).setSize(190,49) as ButtonUI;
++         this._newWorldButton = new ButtonUI(this).setText(MultiplayerPageUI.loc("+ NEW WORLD")).setTextFont(Fonts.ZANTROKE,14,16777215).setTextFilters(UIStyle.BLACK_STROKE_FILTER).setImage(Images.BUTTON_SET_AVATAR).setMargin(0,2).setSize(190,49) as ButtonUI;
++         this._deleteWorldButton = new ButtonUI(this).setText(MultiplayerPageUI.loc("DELETE WORLD")).setTextFont(Fonts.ZANTROKE,14,16777215).setTextFilters(UIStyle.BLACK_STROKE_FILTER).setImage(Images.BUTTON_SET_AVATAR).setMargin(0,2).setSize(190,49) as ButtonUI;
++         this._panelBackButton = new ButtonUI(this).setText(MultiplayerPageUI.loc("BACK")).setTextFont(Fonts.ZANTROKE,14,16777215).setTextFilters(UIStyle.BLACK_STROKE_FILTER).setImage(Images.BUTTON_SET_AVATAR).setMargin(0,2).setSize(190,49) as ButtonUI;
 +         this._renameModal = new Sprite();
 +         this._renameModal.visible = false;
 +         addChild(this._renameModal);
@@ -256,14 +256,14 @@
 +         this._renameModal.addChild(this._modalPanel);
 +         var modalBg:Bitmap = new Bitmap(getModalBackground());
 +         this._modalPanel.addChild(modalBg);
-+         this._modalTitle = new LabelUI(this._modalPanel,0,2).setAutoSize(false).setAlign(LabelUI.CENTER_ALIGN).setVerticalAlign(LabelUI.MIDDLE_ALIGN).setText(ru ? "ПЕРЕИМЕНОВАТЬ МИР" : "RENAME WORLD").setFont(Fonts.ZANTROKE,20,16777215).addFilter(UIStyle.BLACK_STROKE_FILTER).setSize(410,32) as LabelUI;
++         this._modalTitle = new LabelUI(this._modalPanel,0,2).setAutoSize(false).setAlign(LabelUI.CENTER_ALIGN).setVerticalAlign(LabelUI.MIDDLE_ALIGN).setText(MultiplayerPageUI.loc("RENAME WORLD")).setFont(Fonts.ZANTROKE,20,16777215).addFilter(UIStyle.BLACK_STROKE_FILTER).setSize(410,32) as LabelUI;
 +         this._modalInput = new TextBoxUI(this._modalPanel,45,74).setMaxLength(22).setSize(320,36) as TextBoxUI;
 +         this._modalInput.textField.embedFonts = false;
 +         this._modalInput.textField.textColor = 16777215;
 +         var mFmt:TextFormat = new TextFormat("Verdana",15,16777215);
 +         this._modalInput.textField.defaultTextFormat = mFmt;
 +         this._modalInput.textField.setTextFormat(mFmt);
-+         this._modalSaveBtn = new ButtonUI(this._modalPanel,110,146).setText(ru ? "ПЕРЕИМЕНОВАТЬ" : "RENAME").setTextFont(Fonts.ZANTROKE,16,16777215).setTextFilters(UIStyle.BLACK_STROKE_FILTER).setImage(Images.BUTTON_SET_AVATAR).setMargin(0,2).setSize(190,49) as ButtonUI;
++         this._modalSaveBtn = new ButtonUI(this._modalPanel,110,146).setText(MultiplayerPageUI.loc("RENAME")).setTextFont(Fonts.ZANTROKE,16,16777215).setTextFilters(UIStyle.BLACK_STROKE_FILTER).setImage(Images.BUTTON_SET_AVATAR).setMargin(0,2).setSize(190,49) as ButtonUI;
 +         this._modalCloseBtn = new ButtonUI(this._modalPanel,382,-2).setImage(Images.BUTTON_GAME_INVENTORY_EXIT).setSize(29,28) as ButtonUI;
 +         if(this.stage != null)
 +         {
@@ -279,11 +279,13 @@
 +
 +      private function refreshWorlds() : void
 +      {
++         if(this._modalTitle != null) this._modalTitle.text = MultiplayerPageUI.loc("RENAME WORLD");
++         if(this._modalSaveBtn != null) this._modalSaveBtn.text = MultiplayerPageUI.loc("RENAME");
 +         var _loc5_:int = 0;
 +         var ru:Boolean = Context.app._choosedLanguage == "ru";
 +         if(this._panelBackButton != null)
 +         {
-+            this._panelBackButton.text = ru ? "НАЗАД" : "BACK";
++            this._panelBackButton.text = MultiplayerPageUI.loc("BACK");
 +         }
 +         var worlds:Array = Context.app.getSingleWorlds();
 +         var selected:Object = Context.app.getSelectedSingleWorld();
@@ -294,15 +296,15 @@
 +         }
 +         if(this._worldsTitle != null)
 +         {
-+            this._worldsTitle.text = ru ? "МИРЫ" : "WORLDS";
++            this._worldsTitle.text = MultiplayerPageUI.loc("WORLDS");
 +         }
 +         if(this._newWorldButton != null)
 +         {
-+            this._newWorldButton.text = ru ? "+ НОВЫЙ МИР" : "+ NEW WORLD";
++            this._newWorldButton.text = MultiplayerPageUI.loc("+ NEW WORLD");
 +         }
 +         if(this._deleteWorldButton != null)
 +         {
-+            this._deleteWorldButton.text = ru ? "УДАЛИТЬ МИР" : "DELETE WORLD";
++            this._deleteWorldButton.text = MultiplayerPageUI.loc("DELETE WORLD");
 +            this._deleteWorldButton.enabled = worlds.length > 1;
 +         }
 +         _loc5_ = 0;
@@ -311,29 +313,8 @@
 +            if(_loc5_ < worlds.length)
 +            {
 +               var w:Object = worlds[_loc5_];
-+               var nm:String = String(w.name).toUpperCase();
-+               if(ru && (nm == "WORLD 1" || nm == "МИР 1" || w.name == "Мир 1"))
-+               {
-+                  w.name = "МИР 1";
-+               }
-+               else if(ru && (nm == "WORLD 2" || nm == "МИР 2" || w.name == "Мир 2"))
-+               {
-+                  w.name = "МИР 2";
-+               }
-+               else if(ru && (nm == "WORLD 3" || nm == "МИР 3" || w.name == "Мир 3"))
-+               {
-+                  w.name = "МИР 3";
-+               }
-+               else if(ru && (nm == "WORLD 4" || nm == "МИР 4" || w.name == "Мир 4"))
-+               {
-+                  w.name = "МИР 4";
-+               }
-+               else if(ru && (nm == "WORLD 5" || nm == "МИР 5" || w.name == "Мир 5"))
-+               {
-+                  w.name = "МИР 5";
-+               }
 +               var prefix:String = selected != null && selected.id == w.id ? "> " : "";
-+               this._worldButtons[_loc5_].text = prefix + (_loc5_ + 1) + ": " + String(w.name).toUpperCase();
++               this._worldButtons[_loc5_].text = prefix + (_loc5_ + 1) + ": " + MultiplayerPageUI.worldName(String(w.name));
 +               this._worldButtons[_loc5_].enabled = true;
 +               this._worldButtons[_loc5_].visible = true;
 +               if(this._worldGearButtons != null && _loc5_ < this._worldGearButtons.length)
@@ -344,7 +325,7 @@
 +            }
 +            else
 +            {
-+               this._worldButtons[_loc5_].text = ru ? "(ПУСТО)" : "(EMPTY)";
++               this._worldButtons[_loc5_].text = MultiplayerPageUI.loc("(EMPTY)");
 +               this._worldButtons[_loc5_].enabled = false;
 +               this._worldButtons[_loc5_].visible = true;
 +               if(this._worldGearButtons != null && _loc5_ < this._worldGearButtons.length)
@@ -401,7 +382,7 @@
 +         this._modalInput.text = currentName;
 +         if(this._modalSaveBtn != null)
 +         {
-+            this._modalSaveBtn.text = Context.app._choosedLanguage == "ru" ? "ПЕРЕИМЕНОВАТЬ" : "RENAME";
++            this._modalSaveBtn.text = MultiplayerPageUI.loc("RENAME");
 +         }
 +         this._renameModal.visible = true;
           this.updatePosition();
@@ -464,7 +445,7 @@
 +         var w:Object = Context.app.createSingleWorld(null);
 +         if(w == null)
 +         {
-+            Context.app.showOk(Context.app._choosedLanguage == "ru" ? "МАКСИМУМ 5 МИРОВ" : "MAX 5 WORLDS");
++            Context.app.showOk(MultiplayerPageUI.loc("MAX 5 WORLDS"));
 +            return;
 +         }
 +         Context.app.startGame();
@@ -496,7 +477,7 @@
 +            return;
 +         }
 +         ru = Context.app._choosedLanguage == "ru";
-+         Context.app.showConfirm(ru ? "УДАЛИТЬ" : "DELETE",ru ? "Удалить мир \"" + String(sel.name) + "\" вместе с сохранением?" : "Delete world \"" + String(sel.name) + "\" with its save?",function(ok:Boolean):void
++         Context.app.showConfirm(MultiplayerPageUI.loc("DELETE"),MultiplayerPageUI.loc("Delete world \"{0}\" with its save?",[MultiplayerPageUI.worldName(String(sel.name))]),function(ok:Boolean):void
 +         {
 +            if(ok)
 +            {

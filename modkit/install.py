@@ -5,13 +5,13 @@ from __future__ import annotations
 import hashlib
 import json
 import os
-from pathlib import Path, PurePosixPath
+from pathlib import Path
 import shutil
 import subprocess
 import sys
 
 from .patcher import APP_NAME, InstallError
-from .bundle import extract_game
+from .bundle import extract_game, safe_path
 
 
 UNINSTALL_KEY = r"Software\Microsoft\Windows\CurrentVersion\Uninstall\OrionMultiplayerEnhanced"
@@ -41,6 +41,54 @@ def register_install(target: Path, version: str) -> None:
             winreg.SetValueEx(key, name, 0, winreg.REG_SZ, value)
         for name in ("NoModify", "NoRepair"):
             winreg.SetValueEx(key, name, 0, winreg.REG_DWORD, 1)
+
+
+def known_shortcut_paths(desktop: bool = True) -> list[Path]:
+    if os.name != "nt":
+        return []
+    import ctypes
+
+    def folder(csidl):
+        buffer = ctypes.create_unicode_buffer(32768)
+        if ctypes.windll.shell32.SHGetFolderPathW(None, csidl, None, 0, buffer):
+            raise InstallError("Could not locate a Windows shortcut folder.")
+        return Path(buffer.value)
+
+    paths = [folder(2) / APP_NAME / (APP_NAME + ".lnk")]
+    if desktop:
+        paths.append(folder(0x10) / (APP_NAME + ".lnk"))
+    return paths
+
+
+def reject_links(path: Path) -> None:
+    for item in (path, *path.parents):
+        if item.is_symlink() or (hasattr(item, "is_junction") and item.is_junction()):
+            raise InstallError("Linked installation metadata paths are unsupported.")
+
+
+def registration_snapshot() -> list | None:
+    if os.name != "nt":
+        return None
+    import winreg
+    try:
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, UNINSTALL_KEY) as key:
+            return [winreg.EnumValue(key, n) for n in range(winreg.QueryInfoKey(key)[1])]
+    except FileNotFoundError:
+        return None
+
+
+def restore_registration(snapshot: list | None) -> None:
+    if os.name != "nt":
+        return
+    import winreg
+    try:
+        winreg.DeleteKey(winreg.HKEY_CURRENT_USER, UNINSTALL_KEY)
+    except FileNotFoundError:
+        pass
+    if snapshot is not None:
+        with winreg.CreateKey(winreg.HKEY_CURRENT_USER, UNINSTALL_KEY) as key:
+            for name, value, kind in snapshot:
+                winreg.SetValueEx(key, name, 0, kind, value)
 
 
 def create_shortcuts(target: Path, desktop: bool) -> list[dict]:
@@ -73,21 +121,9 @@ foreach ($path in $paths) {
     )
     if result.returncode:
         raise InstallError("The game was prepared but Windows could not create its shortcuts.")
-    # PowerShell's redirected output encoding is system-dependent; query known folders instead.
-    import ctypes
-    from ctypes import wintypes
+    return [{"path": str(path), "sha256": file_hash(path)}
+            for path in known_shortcut_paths(desktop) if path.is_file()]
 
-    def known_folder(csidl):
-        buf = ctypes.create_unicode_buffer(32768)
-        result = ctypes.windll.shell32.SHGetFolderPathW(None, csidl, None, 0, buf)
-        if result:
-            raise InstallError("Could not locate a Windows shortcut folder.")
-        return Path(buf.value)
-
-    paths = [known_folder(2) / APP_NAME / (APP_NAME + ".lnk")]
-    if desktop:
-        paths.append(known_folder(0x10) / (APP_NAME + ".lnk"))
-    return [{"path": str(path), "sha256": file_hash(path)} for path in paths if path.is_file()]
 
 
 def install_game(destination: Path, resources: Path, installer: Path | None = None,
@@ -97,7 +133,17 @@ def install_game(destination: Path, resources: Path, installer: Path | None = No
     if destination.exists():
         raise InstallError("Destination already exists. Uninstall the previous mod first, or choose a new empty path.")
     notify(5, "Verifying the bundled game...")
+    shortcut_backup = []
+    previous_registration = None
+    if shortcuts:
+        for path in known_shortcut_paths(desktop):
+            reject_links(path)
+            if path.exists() and not path.is_file():
+                raise InstallError("A shortcut destination is not a file.")
+            shortcut_backup.append((path, path.read_bytes() if path.exists() else None))
+        previous_registration = registration_snapshot()
     record = extract_game(resources / "bundle", destination, notify)
+    integrations_started = False
     try:
         notify(75, "Installing documentation and uninstaller...")
         docs = destination / "mod-docs"
@@ -117,6 +163,7 @@ def install_game(destination: Path, resources: Path, installer: Path | None = No
             for path in destination.rglob("*") if path.is_file() and path.name != "mod-install.json"
         ]
         notify(90, "Creating shortcuts...")
+        integrations_started = shortcuts
         record["shortcuts"] = create_shortcuts(destination, desktop) if shortcuts else []
         if shortcuts:
             register_install(destination, record["version"])
@@ -124,7 +171,19 @@ def install_game(destination: Path, resources: Path, installer: Path | None = No
         notify(100, "Installation complete.")
         return record
     except Exception:
-        # extract_game created this exact, previously absent directory for us.
+        if integrations_started:
+            try:
+                for path, previous in shortcut_backup:
+                    reject_links(path)
+                    if previous is None:
+                        path.unlink(missing_ok=True)
+                    else:
+                        path.parent.mkdir(parents=True, exist_ok=True)
+                        path.write_bytes(previous)
+                restore_registration(previous_registration)
+            except Exception as rollback_error:
+                raise InstallError("Windows integration rollback failed; the installation folder was preserved.") from rollback_error
+        # Only the previously absent directory created by extract_game is ours.
         shutil.rmtree(destination)
         raise
 
@@ -137,27 +196,42 @@ def uninstall_game(target: Path) -> dict:
     record = json.loads(marker.read_text(encoding="utf-8"))
     if record.get("project") != APP_NAME or not isinstance(record.get("owned_files"), list):
         raise InstallError("Invalid mod ownership record. Nothing was removed.")
+    reject_links(marker)
     removals, preserved = [], []
-    # Validate every ownership path before deleting even the first file.
+    shortcuts = record.get("shortcuts", [])
+    if not isinstance(shortcuts, list) or len(shortcuts) > 2 or len(record["owned_files"]) > 10000:
+        raise InstallError("Invalid installation file list. Nothing was removed.")
+    seen = set()
+    # Validate all owned files AND shortcut paths before removing the first file.
     for item in record["owned_files"]:
-        relative = PurePosixPath(item["path"])
-        if relative.is_absolute() or ".." in relative.parts or ":" in str(relative):
-            raise InstallError("Unsafe ownership path. Nothing was removed.")
+        if not isinstance(item, dict) or not isinstance(item.get("sha256"), str) or len(item["sha256"]) != 64:
+            raise InstallError("Invalid ownership entry. Nothing was removed.")
+        relative = safe_path(item["path"])
+        if str(relative).casefold() in seen:
+            raise InstallError("Duplicate ownership entry. Nothing was removed.")
+        seen.add(str(relative).casefold())
         path = target.joinpath(*relative.parts)
-        if not path.resolve().is_relative_to(target) or path.is_symlink():
-            raise InstallError("Linked ownership path. Nothing was removed.")
+        reject_links(path)
+        if not path.resolve().is_relative_to(target):
+            raise InstallError("Unsafe ownership path. Nothing was removed.")
         if path.is_file():
             if file_hash(path) == item["sha256"]:
                 removals.append(path)
             else:
                 preserved.append(str(path))
-    for path in removals:
-        path.unlink()
-    for item in record.get("shortcuts", []):
+    allowed = {str(path.absolute()).casefold() for path in known_shortcut_paths(True)}
+    shortcut_removals = []
+    for item in shortcuts:
+        if not isinstance(item, dict) or not isinstance(item.get("path"), str) or not isinstance(item.get("sha256"), str) or len(item["sha256"]) != 64:
+            raise InstallError("Invalid shortcut entry. Nothing was removed.")
         path = Path(item["path"])
-        if path.suffix.lower() == ".lnk" and path.name == APP_NAME + ".lnk" and path.is_file():
-            if file_hash(path) == item["sha256"]:
-                path.unlink()
+        if not path.is_absolute() or str(path.absolute()).casefold() not in allowed:
+            raise InstallError("Unsafe shortcut path. Nothing was removed.")
+        reject_links(path)
+        if path.is_file() and file_hash(path) == item["sha256"]:
+            shortcut_removals.append(path)
+    for path in removals + shortcut_removals:
+        path.unlink()
     if os.name == "nt":
         import winreg
         try:

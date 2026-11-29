@@ -101,11 +101,11 @@
           while(_loc2_ < this._customizeTabs.length)
           {
              _loc3_ = new TabButtonUI(this._customizePanel);
-@@ -148,6 +204,39 @@
+@@ -148,12 +204,46 @@
           this.achievScrollBar = new BrownScrollBarUI(this,767,60);
           this.achievScrollBar.setDownButtonY(503);
           this._achievList = new AchievListUI(this,416,60).setSelectable(false).setScroll(this.achievScrollBar.scrollBar) as AchievListUI;
-+         this._profileCaption = new LabelUI(this).setAutoSize(false).setAlign(LabelUI.CENTER_ALIGN).setVerticalAlign(LabelUI.MIDDLE_ALIGN).setText(Context.app._choosedLanguage == "ru" ? "ПРОФИЛИ" : "PROFILES").setFont(Fonts.ZANTROKE,17,16777215).addFilter(UIStyle.BLACK_STROKE_FILTER).setSize(580,28) as LabelUI;
++         this._profileCaption = new LabelUI(this).setAutoSize(false).setAlign(LabelUI.CENTER_ALIGN).setVerticalAlign(LabelUI.MIDDLE_ALIGN).setText(MultiplayerPageUI.loc("PROFILES")).setFont(Fonts.ZANTROKE,17,16777215).addFilter(UIStyle.BLACK_STROKE_FILTER).setSize(580,28) as LabelUI;
 +         this._profileButtons = new Vector.<ButtonUI>(3,true);
 +         this._profileHitAreas = new Vector.<Sprite>(3,true);
 +         _locProfileIndex_ = 0;
@@ -113,7 +113,7 @@
 +         _locProfileHitArea_ = null;
 +         while(_locProfileIndex_ < this._profileButtons.length)
 +         {
-+            _locProfileButton_ = new ButtonUI(this).setTextFont(Fonts.ZANTROKE,12,16777215).setTextFilters(UIStyle.BLACK_STROKE_FILTER).setImage(Images.BUTTON_SET_AVATAR).setMargin(0,2).setSize(190,49) as ButtonUI;
++            _locProfileButton_ = new ButtonUI(this).setTextSystemFont("Verdana",14,16777215).setTextFontBold(true).setTextFilters(UIStyle.BLACK_STROKE_FILTER).setImage(Images.BUTTON_SET_AVATAR).setMargin(0,2).setSize(190,49) as ButtonUI;
 +            _locProfileButton_.tag = _locProfileIndex_;
 +            _locProfileButton_.mouseChildren = false;
 +            this._profileButtons[_locProfileIndex_] = _locProfileButton_;
@@ -141,7 +141,14 @@
           this.updatePosition();
        }
  
-@@ -163,6 +252,18 @@
+       public function reinitLanguage() : void
+       {
+          this.achievCaptionLabel.setText(Text.getValue("ui_lbl_achievs"));
++         this.refreshProfileButtons();
+       }
+ 
+       override protected function addEventListeners() : void
+@@ -163,6 +253,18 @@
           this._showHelmetButton.addEventListener(Event.SELECT,this._showHelmetButton_OnSelect);
           this._customizePanel.addEventListener(Event.SELECT,this._customizePanel_OnSelect);
           this._customizeList.addEventListener(Event.SELECT,this._customizeList_OnSelect);
@@ -160,7 +167,7 @@
        }
  
        override protected function removeEventListeners() : void
-@@ -172,22 +273,428 @@
+@@ -172,22 +274,428 @@
           this._showHelmetButton.removeEventListener(Event.SELECT,this._showHelmetButton_OnSelect);
           this._customizePanel.removeEventListener(Event.SELECT,this._customizePanel_OnSelect);
           this._customizeList.removeEventListener(Event.SELECT,this._customizeList_OnSelect);
@@ -312,11 +319,11 @@
 +         }
 +         else
 +         {
-+            profName = Context.app._choosedLanguage == "ru" ? "ПЕРСОНАЖ " + (idx + 1) : "CHARACTER " + (idx + 1);
++            profName = MultiplayerPageUI.loc("Character {0}",[idx + 1]);
 +         }
 +         ru = Context.app._choosedLanguage == "ru";
-+         title = ru ? "УДАЛИТЬ" : "DELETE";
-+         msg = ru ? "Удалить профиль \"" + profName + "\" вместе с инвентарём?" : "Delete profile \"" + profName + "\" and all its items?";
++         title = MultiplayerPageUI.loc("DELETE");
++         msg = MultiplayerPageUI.loc("Delete profile \"{0}\" and all its items?",[profName]);
 +         Context.app.showConfirm(title,msg,function(ok:Boolean):void
 +         {
 +            if(ok)
@@ -478,12 +485,12 @@
 +            return;
 +         }
 +         var _loc1_:Boolean = Context.app._choosedLanguage == "ru";
-+         this._profileCaption.text = _loc1_ ? "ПРОФИЛИ" : "PROFILES";
++         this._profileCaption.text = MultiplayerPageUI.loc("PROFILES");
 +         var _loc2_:int = 0;
 +         while(_loc2_ < this._profileButtons.length)
 +         {
 +            var _loc3_:Object = this._profiles[_loc2_];
-+            var _loc4_:String = _loc1_ ? "ПУСТО" : "EMPTY";
++            var _loc4_:String = MultiplayerPageUI.loc("EMPTY");
 +            if(_loc3_ != null && _loc3_.customize != null && _loc3_.customize.name != null && String(_loc3_.customize.name).length > 0)
 +            {
 +               _loc4_ = String(_loc3_.customize.name);
@@ -591,7 +598,7 @@
        }
  
        private function setData(param1:Object, param2:Object) : void
-@@ -197,10 +704,15 @@
+@@ -197,10 +705,15 @@
           var _loc8_:Object = null;
           if(param2 != null)
           {
@@ -611,7 +618,7 @@
           }
           else
           {
-@@ -208,6 +720,11 @@
+@@ -208,6 +721,11 @@
              this._selectedHairIndex = param1.hair;
              this._selectedHeadIndex = param1.head;
              this._selectedHairColorIndex = param1.hair_color;
@@ -623,7 +630,7 @@
           }
           this._characterViewer.gender = this._selectedGender;
           this._characterViewer.hairIndex = this._selectedHairIndex;
-@@ -224,7 +741,7 @@
+@@ -224,7 +742,7 @@
           this._customizeSelections[HEAD_CUSTOMIZE].selectedIndex = this._selectedHeadIndex;
           this._customizeSelections[HAIR_COLOR_CUSTOMIZE].selectedIndex = this._selectedHairColorIndex;
           var _loc4_:Object = param1.another_data;
@@ -632,7 +639,7 @@
           this._characterViewer.gender = this._selectedGender;
           this._characterViewer.hairIndex = this._selectedHairIndex;
           this._characterViewer.headIndex = this._selectedHeadIndex;
-@@ -337,6 +854,7 @@
+@@ -337,6 +855,7 @@
              this.showHairColorCustomize();
           }
           this._customizeList.setSelection(this._customizeSelections[this._currentCustomize]);
@@ -640,7 +647,7 @@
        }
  
        private function showHeadCustomize() : void
-@@ -435,6 +953,8 @@
+@@ -435,6 +954,8 @@
              this._customizeList.copySelection(this._customizeSelections[this._currentCustomize]);
              this.showCustomize();
           }
@@ -649,7 +656,7 @@
        }
  
        private function _showHelmetButton_OnSelect(param1:Event) : void
-@@ -478,6 +998,8 @@
+@@ -478,6 +999,8 @@
              this._selectedHairColorIndex = this._customizeList.selectedIndex;
              this._characterViewer.hairColorIndex = this._selectedHairColorIndex;
           }
@@ -658,7 +665,7 @@
        }
  
        override protected function onStageResize() : void
-@@ -498,9 +1020,35 @@
+@@ -498,9 +1021,35 @@
           this._characterViewer.x = stage.stageWidth * (210 / 800) - 102;
           this._characterViewer.y = stage.stageHeight * (210 / 640) - 20;
           this._podiumMovieClip.y = stage.stageHeight * (210 / 640) + 395 * _loc2_;

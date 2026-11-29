@@ -80,6 +80,14 @@ package orion.ui.lobby
 
       private static const CONNECT_HEIGHT:int = 250;
 
+      private static const CONNECT_ACTION_WIDTH:int = 190;
+
+      private static const CONNECT_ACTION_HEIGHT:int = 49;
+
+      private static const CONNECT_ACTION_GAP:int = 16;
+
+      private static const CONNECT_ACTION_SHELF:int = 70;
+
       private static const CHAT_WIDTH:int = 250;
 
       private static const CHAT_HEIGHT:int = 315;
@@ -257,382 +265,2330 @@ package orion.ui.lobby
          {
             return;
          }
+         // BEGIN GENERATED LOCALIZATION
          _LOC = {
-            "title_multiplayer":{
-               "en":"MULTIPLAYER",
-               "ru":"СЕТЕВАЯ",
-               "fr":"MULTIJOUEUR",
-               "es":"MULTIJUGADOR",
-               "vi":"NHIỀU NGƯỜI CHƠI",
-               "ti":"ผู้เล่นหลายคน",
-               "zh":"多人游戏"
+            "title_multiplayer": {
+               "en": "MULTIPLAYER",
+               "ru": "СЕТЕВАЯ",
+               "fr": "MULTIJOUEUR",
+               "es": "MULTIJUGADOR",
+               "vi": "NHIỀU NGƯỜI CHƠI",
+               "ti": "ผู้เล่นหลายคน",
+               "zh": "多人游戏"
             },
-            "btn_host":{
-               "en":"HOST",
-               "ru":"ХОСТ",
-               "fr":"HÉBERGEUR",
-               "es":"ANFITRIÓN",
-               "vi":"MÁY CHỦ",
-               "ti":"โฮสต์",
-               "zh":"创建房间"
+            "btn_host": {
+               "en": "HOST",
+               "ru": "ХОСТ",
+               "fr": "HÉBERGER",
+               "es": "ANFITRIÓN",
+               "vi": "MÁY CHỦ",
+               "ti": "โฮสต์",
+               "zh": "创建房间"
             },
-            "btn_connect":{
-               "en":"CONNECT",
-               "ru":"ПОДКЛЮЧИТЬСЯ",
-               "fr":"REJOINDRE",
-               "es":"CONECTAR",
-               "vi":"KẾT NỐI",
-               "ti":"เชื่อมต่อ",
-               "zh":"连接游戏"
+            "btn_connect": {
+               "en": "CONNECT",
+               "ru": "ПОДКЛЮЧИТЬСЯ",
+               "fr": "REJOINDRE",
+               "es": "CONECTAR",
+               "vi": "KẾT NỐI",
+               "ti": "เชื่อมต่อ",
+               "zh": "连接游戏"
             },
-            "lbl_ip":{
-               "en":"IP:",
-               "ru":"IP:",
-               "fr":"IP :",
-               "es":"IP:",
-               "vi":"IP:",
-               "ti":"IP:",
-               "zh":"IP:"
+            "lbl_ip": {
+               "en": "IP:",
+               "ru": "IP:",
+               "fr": "IP :",
+               "es": "IP:",
+               "vi": "IP:",
+               "ti": "IP:",
+               "zh": "IP:"
             },
-            "lbl_port":{
-               "en":"PORT:",
-               "ru":"ПОРТ:",
-               "fr":"PORT :",
-               "es":"PUERTO:",
-               "vi":"CỔNG:",
-               "ti":"พอร์ต:",
-               "zh":"端口:"
+            "lbl_port": {
+               "en": "PORT:",
+               "ru": "ПОРТ:",
+               "fr": "PORT :",
+               "es": "PUERTO:",
+               "vi": "CỔNG:",
+               "ti": "พอร์ต:",
+               "zh": "端口:"
             },
-            "btn_cancel":{
-               "en":"BACK",
-               "ru":"НАЗАД",
-               "fr":"ANNULER",
-               "es":"CANCELAR",
-               "vi":"HỦY",
-               "ti":"ยกเลิก",
-               "zh":"取消"
+            "btn_cancel": {
+               "en": "BACK",
+               "ru": "НАЗАД",
+               "fr": "RETOUR",
+               "es": "VOLVER",
+               "vi": "QUAY LẠI",
+               "ti": "ย้อนกลับ",
+               "zh": "返回"
             },
-            "btn_cancel_lobby":{
-               "en":"BACK",
-               "ru":"НАЗАД",
-               "fr":"ANNULER",
-               "es":"CANCELAR",
-               "vi":"HỦY",
-               "ti":"ยกเลิก",
-               "zh":"取消"
+            "btn_cancel_lobby": {
+               "en": "BACK",
+               "ru": "НАЗАД",
+               "fr": "RETOUR",
+               "es": "VOLVER",
+               "vi": "QUAY LẠI",
+               "ti": "ย้อนกลับ",
+               "zh": "返回"
             },
-            "btn_start_world":{
-               "en":"START WORLD",
-               "ru":"СТАРТ МИРА",
-               "fr":"LANCER LE MONDE",
-               "es":"INICIAR MUNDO",
-               "vi":"BẮT ĐẦU",
-               "ti":"เริ่มโลก",
-               "zh":"开始世界"
+            "btn_start_world": {
+               "en": "START WORLD",
+               "ru": "СТАРТ МИРА",
+               "fr": "LANCER LE MONDE",
+               "es": "INICIAR MUNDO",
+               "vi": "BẮT ĐẦU",
+               "ti": "เริ่มโลก",
+               "zh": "开始世界"
             },
-            "btn_invite":{
-               "en":"INVITE",
-               "ru":"ПРИГЛАСИТЬ",
-               "fr":"INVITER",
-               "es":"INVITAR",
-               "vi":"MỜI",
-               "ti":"เชิญ",
-               "zh":"邀请"
+            "btn_invite": {
+               "en": "INVITE",
+               "ru": "ПРИГЛАСИТЬ",
+               "fr": "INVITER",
+               "es": "INVITAR",
+               "vi": "MỜI",
+               "ti": "เชิญ",
+               "zh": "邀请"
             },
-            "btn_disconnect":{
-               "en":"BACK",
-               "ru":"НАЗАД",
-               "fr":"DÉCONNEXION",
-               "es":"DESCONECTAR",
-               "vi":"NGẮT KẾT NỐI",
-               "ti":"ตัดการเชื่อมต่อ",
-               "zh":"断开连接"
+            "btn_disconnect": {
+               "en": "BACK",
+               "ru": "НАЗАД",
+               "fr": "RETOUR",
+               "es": "VOLVER",
+               "vi": "QUAY LẠI",
+               "ti": "ย้อนกลับ",
+               "zh": "返回"
             },
-            "caption_worlds":{
-               "en":"SELECT WORLD:",
-               "ru":"ВЫБОР МИРА:",
-               "fr":"CHOISIR LE MONDE :",
-               "es":"ELEGIR MUNDO:",
-               "vi":"CHỌN THẾ GIỚI:",
-               "ti":"เลือกโลก:",
-               "zh":"选择世界:"
+            "caption_worlds": {
+               "en": "SELECT WORLD:",
+               "ru": "ВЫБОР МИРА:",
+               "fr": "CHOISIR LE MONDE :",
+               "es": "ELEGIR MUNDO:",
+               "vi": "CHỌN THẾ GIỚI:",
+               "ti": "เลือกโลก:",
+               "zh": "选择世界:"
             },
-            "chat_caption":{
-               "en":"CHAT",
-               "ru":"ЧАТ",
-               "fr":"TCHAT",
-               "es":"CHAT",
-               "vi":"TRÒ CHUYỆN",
-               "ti":"แชท",
-               "zh":"聊天"
+            "chat_caption": {
+               "en": "CHAT",
+               "ru": "ЧАТ",
+               "fr": "TCHAT",
+               "es": "CHAT",
+               "vi": "TRÒ CHUYỆN",
+               "ti": "แชท",
+               "zh": "聊天"
             },
-            "status_waiting":{
-               "en":"WAITING FOR PLAYERS",
-               "ru":"ОЖИДАНИЕ ИГРОКОВ",
-               "fr":"EN ATTENTE DE JOUEURS",
-               "es":"ESPERANDO JUGADORES",
-               "vi":"CHỜ NGƯỜI CHƠI",
-               "ti":"กำลังรอผู้เล่น",
-               "zh":"等待玩家加入"
+            "status_waiting": {
+               "en": "WAITING FOR PLAYERS",
+               "ru": "ОЖИДАНИЕ ИГРОКОВ",
+               "fr": "EN ATTENTE DE JOUEURS",
+               "es": "ESPERANDO JUGADORES",
+               "vi": "CHỜ NGƯỜI CHƠI",
+               "ti": "กำลังรอผู้เล่น",
+               "zh": "等待玩家加入"
             },
-            "connected_to_host":{
-               "en":"CONNECTED TO HOST",
-               "ru":"ПОДКЛЮЧЕНО К ХОСТУ",
-               "fr":"CONNECTÉ À L\'HÔTE",
-               "es":"CONECTADO AL ANFITRIÓN",
-               "vi":"ĐÃ KẾT NỐI VỚI MÁY CHỦ",
-               "ti":"เชื่อมต่อกับโฮสต์แล้ว",
-               "zh":"已连接到房主"
+            "connected_to_host": {
+               "en": "CONNECTED TO HOST",
+               "ru": "ПОДКЛЮЧЕНО К ХОСТУ",
+               "fr": "CONNECTÉ À L'HÔTE",
+               "es": "CONECTADO AL ANFITRIÓN",
+               "vi": "ĐÃ KẾT NỐI VỚI MÁY CHỦ",
+               "ti": "เชื่อมต่อกับโฮสต์แล้ว",
+               "zh": "已连接到房主"
             },
-            "waiting_host_start":{
-               "en":"WAITING FOR HOST TO START GAME...",
-               "ru":"ОЖИДАНИЕ ЗАПУСКА ИГРЫ ХОСТОМ...",
-               "fr":"EN ATTENTE DU LANCEMENT PAR L\'HÔTE...",
-               "es":"ESPERANDO QUE EL ANFITRIÓN INICIE...",
-               "vi":"CHỜ CHỦ PHÒNG BẮT ĐẦU TRÒ CHƠI...",
-               "ti":"กำลังรอโฮสต์เริ่มเกม...",
-               "zh":"等待房主开始游戏..."
+            "waiting_host_start": {
+               "en": "WAITING FOR HOST TO START GAME...",
+               "ru": "ОЖИДАНИЕ ЗАПУСКА ИГРЫ ХОСТОМ...",
+               "fr": "EN ATTENTE DU LANCEMENT PAR L'HÔTE...",
+               "es": "ESPERANDO QUE EL ANFITRIÓN INICIE...",
+               "vi": "CHỜ CHỦ PHÒNG BẮT ĐẦU TRÒ CHƠI...",
+               "ti": "กำลังรอโฮสต์เริ่มเกม...",
+               "zh": "等待房主开始游戏..."
             },
-            "players_count":{
-               "en":"PLAYERS: ",
-               "ru":"ИГРОКОВ: ",
-               "fr":"JOUEURS : ",
-               "es":"JUGADORES: ",
-               "vi":"NGƯỜI CHƠI: ",
-               "ti":"ผู้เล่น: ",
-               "zh":"玩家数: "
+            "players_count": {
+               "en": "PLAYERS: ",
+               "ru": "ИГРОКОВ: ",
+               "fr": "JOUEURS : ",
+               "es": "JUGADORES: ",
+               "vi": "NGƯỜI CHƠI: ",
+               "ti": "ผู้เล่น: ",
+               "zh": "玩家数: "
             },
-            "host_port_players":{
-               "en":"PORT: 27015   •   PLAYERS: ",
-               "ru":"ПОРТ: 27015   •   ИГРОКОВ: ",
-               "fr":"PORT : 27015   •   JOUEURS : ",
-               "es":"PUERTO: 27015   •   JUGADORES: ",
-               "vi":"CỔNG: 27015   •   NGƯỜI CHƠI: ",
-               "ti":"พอร์ต: 27015   •   ผู้เล่น: ",
-               "zh":"端口: 27015   •   玩家数: "
+            "host_port_players": {
+               "en": "PORT: 27015   •   PLAYERS: ",
+               "ru": "ПОРТ: 27015   •   ИГРОКОВ: ",
+               "fr": "PORT : 27015   •   JOUEURS : ",
+               "es": "PUERTO: 27015   •   JUGADORES: ",
+               "vi": "CỔNG: 27015   •   NGƯỜI CHƠI: ",
+               "ti": "พอร์ต: 27015   •   ผู้เล่น: ",
+               "zh": "端口: 27015   •   玩家数: "
             },
-            "roster_empty":{
-               "en":"(Empty)",
-               "ru":"(Свободно)",
-               "fr":"(Libre)",
-               "es":"(Libre)",
-               "vi":"(Trống)",
-               "ti":"(ว่าง)",
-               "zh":"(空闲)"
+            "roster_empty": {
+               "en": "(Empty)",
+               "ru": "(Свободно)",
+               "fr": "(Libre)",
+               "es": "(Libre)",
+               "vi": "(Trống)",
+               "ti": "(ว่าง)",
+               "zh": "(空闲)"
             },
-            "roster_host_you":{
-               "en":" (HOST / YOU)",
-               "ru":" (ХОСТ / ВЫ)",
-               "fr":" (HÔTE / VOUS)",
-               "es":" (ANFITRIÓN / TÚ)",
-               "vi":" (CHỦ PHÒNG / BẠN)",
-               "ti":" (โฮสต์ / คุณ)",
-               "zh":" (房主 / 你)"
+            "roster_host_you": {
+               "en": " (HOST / YOU)",
+               "ru": " (ХОСТ / ВЫ)",
+               "fr": " (HÔTE / VOUS)",
+               "es": " (ANFITRIÓN / TÚ)",
+               "vi": " (CHỦ PHÒNG / BẠN)",
+               "ti": " (โฮสต์ / คุณ)",
+               "zh": " (房主 / 你)"
             },
-            "roster_host":{
-               "en":" (HOST)",
-               "ru":" (ХОСТ)",
-               "fr":" (HÔTE)",
-               "es":" (ANFITRIÓN)",
-               "vi":" (CHỦ PHÒNG)",
-               "ti":" (โฮสต์)",
-               "zh":" (房主)"
+            "roster_host": {
+               "en": " (HOST)",
+               "ru": " (ХОСТ)",
+               "fr": " (HÔTE)",
+               "es": " (ANFITRIÓN)",
+               "vi": " (CHỦ PHÒNG)",
+               "ti": " (โฮสต์)",
+               "zh": " (房主)"
             },
-            "roster_you":{
-               "en":" (YOU)",
-               "ru":" (ВЫ)",
-               "fr":" (VOUS)",
-               "es":" (TÚ)",
-               "vi":" (BẠN)",
-               "ti":" (คุณ)",
-               "zh":" (你)"
+            "roster_you": {
+               "en": " (YOU)",
+               "ru": " (ВЫ)",
+               "fr": " (VOUS)",
+               "es": " (TÚ)",
+               "vi": " (BẠN)",
+               "ti": " (คุณ)",
+               "zh": " (你)"
             },
-            "btn_kick":{
-               "en":"KICK",
-               "ru":"КИК",
-               "fr":"EXPULSER",
-               "es":"EXPULSAR",
-               "vi":"ĐÁ",
-               "ti":"เตะ",
-               "zh":"踢出"
+            "btn_kick": {
+               "en": "KICK",
+               "ru": "КИК",
+               "fr": "EXPULSER",
+               "es": "EXPULSAR",
+               "vi": "ĐÁ",
+               "ti": "เตะ",
+               "zh": "踢出"
             },
-            "btn_ban":{
-               "en":"BAN",
-               "ru":"БАН",
-               "fr":"BANNIR",
-               "es":"BANEAR",
-               "vi":"CẤM",
-               "ti":"แบน",
-               "zh":"封禁"
+            "btn_ban": {
+               "en": "BAN",
+               "ru": "БАН",
+               "fr": "BANNIR",
+               "es": "BANEAR",
+               "vi": "CẤM",
+               "ti": "แบน",
+               "zh": "封禁"
             },
-            "friends_title":{
-               "en":"INVITE FRIENDS (STEAM)",
-               "ru":"ПРИГЛАСИТЬ ДРУЗЕЙ (STEAM)",
-               "fr":"INVITER DES AMIS (STEAM)",
-               "es":"INVITAR AMIGOS (STEAM)",
-               "vi":"MỜI BẠN BÈ (STEAM)",
-               "ti":"เชิญเพื่อน (STEAM)",
-               "zh":"邀请好友 (STEAM)"
+            "friends_title": {
+               "en": "INVITE FRIENDS (STEAM)",
+               "ru": "ПРИГЛАСИТЬ ДРУЗЕЙ (STEAM)",
+               "fr": "INVITER DES AMIS (STEAM)",
+               "es": "INVITAR AMIGOS (STEAM)",
+               "vi": "MỜI BẠN BÈ (STEAM)",
+               "ti": "เชิญเพื่อน (STEAM)",
+               "zh": "邀请好友 (STEAM)"
             },
-            "friends_btn_invite":{
-               "en":"INVITE",
-               "ru":"ПОЗВАТЬ",
-               "fr":"INVITER",
-               "es":"INVITAR",
-               "vi":"MỜI",
-               "ti":"เชิญ",
-               "zh":"邀请"
+            "friends_btn_invite": {
+               "en": "INVITE",
+               "ru": "ПОЗВАТЬ",
+               "fr": "INVITER",
+               "es": "INVITAR",
+               "vi": "MỜI",
+               "ti": "เชิญ",
+               "zh": "邀请"
             },
-            "friends_btn_close":{
-               "en":"CLOSE",
-               "ru":"ЗАКРЫТЬ",
-               "fr":"FERMER",
-               "es":"CERRAR",
-               "vi":"ĐÓNG",
-               "ti":"ปิด",
-               "zh":"关闭"
+            "friends_btn_close": {
+               "en": "CLOSE",
+               "ru": "ЗАКРЫТЬ",
+               "fr": "FERMER",
+               "es": "CERRAR",
+               "vi": "ĐÓNG",
+               "ti": "ปิด",
+               "zh": "关闭"
             },
-            "friends_no_friends":{
-               "en":"- no steam friends -",
-               "ru":"- нет друзей в Steam -",
-               "fr":"- aucun ami Steam -",
-               "es":"- sin amigos de Steam -",
-               "vi":"- không có bạn Steam -",
-               "ti":"- ไม่มีเพื่อนใน Steam -",
-               "zh":"- 没有 Steam 好友 -"
+            "friends_no_friends": {
+               "en": "- no steam friends -",
+               "ru": "- нет друзей в Steam -",
+               "fr": "- aucun ami Steam -",
+               "es": "- sin amigos de Steam -",
+               "vi": "- không có bạn Steam -",
+               "ti": "- ไม่มีเพื่อนใน Steam -",
+               "zh": "- 没有 Steam 好友 -"
             },
-            "friends_note_normal":{
-               "en":"INVITE = COPIES IP AND OPENS STEAM CHAT",
-               "ru":"ПОЗВАТЬ = СКОПИРУЕТ IP И ОТКРОЕТ ЧАТ STEAM",
-               "fr":"INVITER = COPIE L\'IP ET OUVRE LE CHAT STEAM",
-               "es":"INVITAR = COPIA IP Y ABRE CHAT DE STEAM",
-               "vi":"MỜI = SAO CHÉP IP VÀ MỞ CHAT STEAM",
-               "ti":"เชิญ = คัดลอก IP และเปิดแชท STEAM",
-               "zh":"邀请 = 复制 IP 并打开 Steam 聊天"
+            "friends_note_normal": {
+               "en": "INVITE = COPIES IP AND OPENS STEAM CHAT",
+               "ru": "ПОЗВАТЬ = СКОПИРУЕТ IP И ОТКРОЕТ ЧАТ STEAM",
+               "fr": "INVITER = COPIE L'IP ET OUVRE LE CHAT STEAM",
+               "es": "INVITAR = COPIA IP Y ABRE CHAT DE STEAM",
+               "vi": "MỜI = SAO CHÉP IP VÀ MỞ CHAT STEAM",
+               "ti": "เชิญ = คัดลอก IP และเปิดแชท STEAM",
+               "zh": "邀请 = 复制 IP 并打开 Steam 聊天"
             },
-            "friends_note_none":{
-               "en":"NO STEAM FRIENDS FOUND - PLAY BY IP",
-               "ru":"STEAM ДРУЗЬЯ НЕ НАЙДЕНЫ - ИГРАЙТЕ ПО IP",
-               "fr":"AUCUN AMI TROUVÉ - JOUEZ PAR IP",
-               "es":"AMIGOS NO ENCONTRADOS - JUEGA POR IP",
-               "vi":"KHÔNG CÓ BẠN STEAM - HÃY CHƠI QUA IP",
-               "ti":"ไม่พบเพื่อนใน STEAM - เล่นผ่าน IP",
-               "zh":"未找到 STEAM 好友 - 请通过 IP 联机"
+            "friends_note_none": {
+               "en": "NO STEAM FRIENDS FOUND - PLAY BY IP",
+               "ru": "STEAM ДРУЗЬЯ НЕ НАЙДЕНЫ - ИГРАЙТЕ ПО IP",
+               "fr": "AUCUN AMI TROUVÉ - JOUEZ PAR IP",
+               "es": "AMIGOS NO ENCONTRADOS - JUEGA POR IP",
+               "vi": "KHÔNG CÓ BẠN STEAM - HÃY CHƠI QUA IP",
+               "ti": "ไม่พบเพื่อนใน STEAM - เล่นผ่าน IP",
+               "zh": "未找到 STEAM 好友 - 请通过 IP 联机"
             },
-            "friends_copied_ip":{
-               "en":"COPIED IP: ",
-               "ru":"СКОПИРОВАН IP: ",
-               "fr":"IP COPIÉE : ",
-               "es":"IP COPIADA: ",
-               "vi":"ĐÃ SAO CHÉP IP: ",
-               "ti":"คัดลอก IP แล้ว: ",
-               "zh":"已复制 IP: "
+            "friends_copied_ip": {
+               "en": "COPIED IP: ",
+               "ru": "СКОПИРОВАН IP: ",
+               "fr": "IP COPIÉE : ",
+               "es": "IP COPIADA: ",
+               "vi": "ĐÃ SAO CHÉP IP: ",
+               "ti": "คัดลอก IP แล้ว: ",
+               "zh": "已复制 IP: "
             },
-            "blacklist_title":{
-               "en":"BLACKLIST",
-               "ru":"ЧЕРНЫЙ СПИСОК",
-               "fr":"LISTE NOIRE",
-               "es":"LISTA NEGRA",
-               "vi":"DANH SÁCH ĐEN",
-               "ti":"บัญชีดำ",
-               "zh":"黑名单"
+            "blacklist_title": {
+               "en": "BLACKLIST",
+               "ru": "ЧЕРНЫЙ СПИСОК",
+               "fr": "LISTE NOIRE",
+               "es": "LISTA NEGRA",
+               "vi": "DANH SÁCH ĐEN",
+               "ti": "บัญชีดำ",
+               "zh": "黑名单"
             },
-            "blacklist_empty":{
-               "en":"(Blacklist is empty)",
-               "ru":"(Список блокировок пуст)",
-               "fr":"(La liste noire est vide)",
-               "es":"(La lista negra está vacía)",
-               "vi":"(Danh sách đen trống)",
-               "ti":"(บัญชีดำว่างเปล่า)",
-               "zh":"(黑名单为空)"
+            "blacklist_empty": {
+               "en": "(Blacklist is empty)",
+               "ru": "(Список блокировок пуст)",
+               "fr": "(La liste noire est vide)",
+               "es": "(La lista negra está vacía)",
+               "vi": "(Danh sách đen trống)",
+               "ti": "(บัญชีดำว่างเปล่า)",
+               "zh": "(黑名单为空)"
             },
-            "blacklist_unban":{
-               "en":"UNBAN",
-               "ru":"РАЗБАНИТЬ",
-               "fr":"DÉBANNIR",
-               "es":"DESBANEAR",
-               "vi":"HỦY CẤM",
-               "ti":"ปลดแบน",
-               "zh":"解封"
+            "blacklist_unban": {
+               "en": "UNBAN",
+               "ru": "РАЗБАНИТЬ",
+               "fr": "DÉBANNIR",
+               "es": "DESBANEAR",
+               "vi": "HỦY CẤM",
+               "ti": "ปลดแบน",
+               "zh": "解封"
             },
-            "blacklist_manual_title":{
-               "en":"Add to ban (Nick or IP):",
-               "ru":"Добавить в бан (Ник или IP):",
-               "fr":"Bannir (Pseudo ou IP) :",
-               "es":"Añadir a lista negra (Nick o IP):",
-               "vi":"Thêm vào cấm (Tên hoặc IP):",
-               "ti":"เพิ่มเข้าบัญชีดำ (ชื่อหรือ IP):",
-               "zh":"添加封禁 (昵称或 IP):"
+            "blacklist_manual_title": {
+               "en": "Add to ban (Nick or IP):",
+               "ru": "Добавить в бан (Ник или IP):",
+               "fr": "Bannir (Pseudo ou IP) :",
+               "es": "Añadir a lista negra (Nick o IP):",
+               "vi": "Thêm vào cấm (Tên hoặc IP):",
+               "ti": "เพิ่มเข้าบัญชีดำ (ชื่อหรือ IP):",
+               "zh": "添加封禁 (昵称或 IP):"
             },
-            "blacklist_note":{
-               "en":"Banned players cannot connect to your lobby",
-               "ru":"Заблокированные игроки не смогут подключиться к вам",
-               "fr":"Les joueurs bannis ne peuvent pas vous rejoindre",
-               "es":"Los jugadores bloqueados no podrán unirse",
-               "vi":"Người chơi bị cấm không thể kết nối tới phòng",
-               "ti":"ผู้เล่นที่ถูกแบนจะไม่สามารถเชื่อมต่อกับคุณได้",
-               "zh":"被封禁的玩家无法连接到你的房间"
+            "blacklist_note": {
+               "en": "Banned players cannot connect to your lobby",
+               "ru": "Заблокированные игроки не смогут подключиться к вам",
+               "fr": "Les joueurs bannis ne peuvent pas vous rejoindre",
+               "es": "Los jugadores bloqueados no podrán unirse",
+               "vi": "Người chơi bị cấm không thể kết nối tới phòng",
+               "ti": "ผู้เล่นที่ถูกแบนจะไม่สามารถเชื่อมต่อกับคุณได้",
+               "zh": "被封禁的玩家无法连接到你的房间"
             },
-            "blacklist_no_nick":{
-               "en":"[No Nick]",
-               "ru":"[Без ника]",
-               "fr":"[Sans pseudo]",
-               "es":"[Sin nick]",
-               "vi":"[Không tên]",
-               "ti":"[ไม่มีชื่อ]",
-               "zh":"[无昵称]"
+            "blacklist_no_nick": {
+               "en": "[No Nick]",
+               "ru": "[Без ника]",
+               "fr": "[Sans pseudo]",
+               "es": "[Sin nick]",
+               "vi": "[Không tên]",
+               "ti": "[ไม่มีชื่อ]",
+               "zh": "[无昵称]"
             },
-            "created":{
-               "en":"CREATED: ",
-               "ru":"СОЗДАН: ",
-               "fr":"CRÉÉ : ",
-               "es":"CREADO: ",
-               "vi":"TẠO: ",
-               "ti":"สร้าง: ",
-               "zh":"创建: "
+            "created": {
+               "en": "CREATED: ",
+               "ru": "СОЗДАН: ",
+               "fr": "CRÉÉ : ",
+               "es": "CREADO: ",
+               "vi": "TẠO: ",
+               "ti": "สร้าง: ",
+               "zh": "创建: "
             },
-            "modified":{
-               "en":"MODIFIED: ",
-               "ru":"ИЗМЕНЁН: ",
-               "fr":"MODIFIÉ : ",
-               "es":"MODIFICADO: ",
-               "vi":"SỬA: ",
-               "ti":"แก้ไข: ",
-               "zh":"修改: "
+            "modified": {
+               "en": "MODIFIED: ",
+               "ru": "ИЗМЕНЁН: ",
+               "fr": "MODIFIÉ : ",
+               "es": "MODIFICADO: ",
+               "vi": "SỬA: ",
+               "ti": "แก้ไข: ",
+               "zh": "修改: "
             },
-            "last_played":{
-               "en":"LAST PLAYED: ",
-               "ru":"ПОСЛЕДНИЙ ВХОД: ",
-               "fr":"DERNIÈRE PARTIE : ",
-               "es":"ÚLTIMA PARTIDA: ",
-               "vi":"CHƠI GẦN NHẤT: ",
-               "ti":"เล่นล่าสุด: ",
-               "zh":"最近游玩: "
+            "last_played": {
+               "en": "LAST PLAYED: ",
+               "ru": "ПОСЛЕДНИЙ ВХОД: ",
+               "fr": "DERNIÈRE PARTIE : ",
+               "es": "ÚLTIMA PARTIDA: ",
+               "vi": "CHƠI GẦN NHẤT: ",
+               "ti": "เล่นล่าสุด: ",
+               "zh": "最近游玩: "
+            },
+            "Command failed. Check its arguments.": {
+               "en": "Command failed. Check its arguments.",
+               "ru": "Не удалось выполнить команду. Проверьте аргументы.",
+               "fr": "Échec de la commande. Vérifiez les arguments.",
+               "es": "Error de comando. Revisa los argumentos.",
+               "vi": "Lệnh thất bại. Kiểm tra tham số.",
+               "ti": "คำสั่งล้มเหลว โปรดตรวจสอบอาร์กิวเมนต์",
+               "zh": "命令失败，请检查参数。"
+            },
+            "Operator permission required. The host can use /op <player>.": {
+               "en": "Operator permission required. The host can use /op <player>.",
+               "ru": "Нужны права оператора. Хост может выдать их: /op <игрок>.",
+               "fr": "Droits opérateur requis. L'hôte peut utiliser /op <joueur>.",
+               "es": "Se requieren permisos de operador. El anfitrión puede usar /op <jugador>.",
+               "vi": "Cần quyền quản trị. Chủ phòng có thể dùng /op <người_chơi>.",
+               "ti": "ต้องมีสิทธิ์ผู้ดูแล เจ้าของห้องใช้ /op <ผู้เล่น> ได้",
+               "zh": "需要管理员权限。房主可使用 /op <玩家>。"
+            },
+            "This command is host-only.": {
+               "en": "This command is host-only.",
+               "ru": "Эта команда доступна только хосту.",
+               "fr": "Commande réservée à l'hôte.",
+               "es": "Comando exclusivo del anfitrión.",
+               "vi": "Lệnh này chỉ dành cho chủ phòng.",
+               "ti": "คำสั่งนี้ใช้ได้เฉพาะเจ้าของห้อง",
+               "zh": "此命令仅限房主使用。"
+            },
+            "In the lobby: /importprofile <id|nick>. Import trusted characters only.": {
+               "en": "In the lobby: /importprofile <id|nick>. Import trusted characters only.",
+               "ru": "В лобби: /importprofile <id|ник>. Импортируйте только доверенного персонажа.",
+               "fr": "Dans le salon : /importprofile <id|pseudo>. Importez uniquement des personnages fiables.",
+               "es": "En la sala: /importprofile <id|nombre>. Importa solo personajes de confianza.",
+               "vi": "Trong phòng chờ: /importprofile <id|tên>. Chỉ nhập nhân vật đáng tin cậy.",
+               "ti": "ในล็อบบี้: /importprofile <id|ชื่อ> นำเข้าเฉพาะตัวละครที่เชื่อถือได้",
+               "zh": "在大厅使用 /importprofile <ID|昵称>。仅导入可信角色。"
+            },
+            "Choose a connected player. Host permissions cannot change.": {
+               "en": "Choose a connected player. Host permissions cannot change.",
+               "ru": "Выберите подключённого игрока. Права хоста неизменны.",
+               "fr": "Choisissez un joueur connecté. Les droits de l'hôte sont fixes.",
+               "es": "Elige un jugador conectado. Los permisos del anfitrión no se pueden cambiar.",
+               "vi": "Chọn người chơi đang kết nối. Không thể đổi quyền của chủ phòng.",
+               "ti": "เลือกผู้เล่นที่เชื่อมต่ออยู่ ไม่สามารถเปลี่ยนสิทธิ์เจ้าของห้องได้",
+               "zh": "请选择在线玩家。房主权限无法更改。"
+            },
+            "The host cannot be kicked or banned.": {
+               "en": "The host cannot be kicked or banned.",
+               "ru": "Хоста нельзя исключить или заблокировать.",
+               "fr": "Impossible d'expulser ou de bannir l'hôte.",
+               "es": "No puedes expulsar ni bloquear al anfitrión.",
+               "vi": "Không thể đuổi hoặc cấm chủ phòng.",
+               "ti": "ไม่สามารถเตะหรือแบนเจ้าของห้องได้",
+               "zh": "无法踢出或封禁房主。"
+            },
+            "Player not found.": {
+               "en": "Player not found.",
+               "ru": "Игрок не найден.",
+               "fr": "Joueur introuvable.",
+               "es": "Jugador no encontrado.",
+               "vi": "Không tìm thấy người chơi.",
+               "ti": "ไม่พบผู้เล่น",
+               "zh": "未找到玩家。"
+            },
+            "Start a world first.": {
+               "en": "Start a world first.",
+               "ru": "Сначала запустите мир.",
+               "fr": "Lancez d'abord un monde.",
+               "es": "Inicia un mundo primero.",
+               "vi": "Hãy khởi chạy thế giới trước.",
+               "ti": "โปรดเริ่มโลกก่อน",
+               "zh": "请先启动世界。"
+            },
+            "Operators cannot /kill the host.": {
+               "en": "Operators cannot /kill the host.",
+               "ru": "Хост защищён от /kill оператора.",
+               "fr": "Les opérateurs ne peuvent pas utiliser /kill sur l'hôte.",
+               "es": "Los operadores no pueden usar /kill contra el anfitrión.",
+               "vi": "Quản trị viên không thể dùng /kill với chủ phòng.",
+               "ti": "ผู้ดูแลใช้ /kill กับเจ้าของห้องไม่ได้",
+               "zh": "管理员无法对房主使用 /kill。"
+            },
+            "Player unavailable.": {
+               "en": "Player unavailable.",
+               "ru": "Игрок недоступен.",
+               "fr": "Joueur indisponible.",
+               "es": "Jugador no disponible.",
+               "vi": "Người chơi không khả dụng.",
+               "ti": "ผู้เล่นไม่พร้อมใช้งาน",
+               "zh": "玩家当前不可用。"
+            },
+            "Wait for the player to respawn.": {
+               "en": "Wait for the player to respawn.",
+               "ru": "Дождитесь возрождения игрока.",
+               "fr": "Attendez la réapparition du joueur.",
+               "es": "Espera a que el jugador reaparezca.",
+               "vi": "Hãy chờ người chơi hồi sinh.",
+               "ti": "โปรดรอให้ผู้เล่นเกิดใหม่",
+               "zh": "请等待玩家重生。"
+            },
+            "World and host profile saved.": {
+               "en": "World and host profile saved.",
+               "ru": "Мир и профиль хоста сохранены.",
+               "fr": "Monde et profil de l'hôte sauvegardés.",
+               "es": "Mundo y perfil del anfitrión guardados.",
+               "vi": "Đã lưu thế giới và hồ sơ chủ phòng.",
+               "ti": "บันทึกโลกและโปรไฟล์เจ้าของห้องแล้ว",
+               "zh": "世界和房主角色已保存。"
+            },
+            "Unknown command. /help 1": {
+               "en": "Unknown command. /help 1",
+               "ru": "Неизвестная команда. /help 1",
+               "fr": "Commande inconnue. /help 1",
+               "es": "Comando desconocido. /help 1",
+               "vi": "Lệnh không xác định. /help 1",
+               "ti": "ไม่รู้จักคำสั่ง /help 1",
+               "zh": "未知命令。/help 1"
+            },
+            "Operators cannot move the host.": {
+               "en": "Operators cannot move the host.",
+               "ru": "Оператор не может перемещать хоста.",
+               "fr": "Les opérateurs ne peuvent pas déplacer l'hôte.",
+               "es": "Los operadores no pueden mover al anfitrión.",
+               "vi": "Quản trị viên không thể dịch chuyển chủ phòng.",
+               "ti": "ผู้ดูแลย้ายเจ้าของห้องไม่ได้",
+               "zh": "管理员无法传送房主。"
+            },
+            "Coordinates outside the world.": {
+               "en": "Coordinates outside the world.",
+               "ru": "Координаты за границами мира.",
+               "fr": "Coordonnées hors du monde.",
+               "es": "Coordenadas fuera del mundo.",
+               "vi": "Tọa độ nằm ngoài thế giới.",
+               "ti": "พิกัดอยู่นอกโลก",
+               "zh": "坐标超出世界范围。"
+            },
+            "Inventory unavailable.": {
+               "en": "Inventory unavailable.",
+               "ru": "Инвентарь недоступен.",
+               "fr": "Inventaire indisponible.",
+               "es": "Inventario no disponible.",
+               "vi": "Túi đồ không khả dụng.",
+               "ti": "คลังไอเทมไม่พร้อมใช้งาน",
+               "zh": "背包当前不可用。"
+            },
+            "Commands ": {
+               "en": "Commands ",
+               "ru": "Команды ",
+               "fr": "Commandes ",
+               "es": "Comandos ",
+               "vi": "Lệnh ",
+               "ti": "คำสั่ง ",
+               "zh": "命令 "
+            },
+            "OP cannot move, kill, kick or ban the host.": {
+               "en": "OP cannot move, kill, kick or ban the host.",
+               "ru": "ОП не может перемещать, убить, кикнуть или забанить хоста.",
+               "fr": "Un opérateur ne peut pas déplacer, tuer, expulser ou bannir l'hôte.",
+               "es": "Un operador no puede mover, matar, expulsar ni bloquear al anfitrión.",
+               "vi": "Quản trị viên không thể dịch chuyển, giết, đuổi hoặc cấm chủ phòng.",
+               "ti": "ผู้ดูแลย้าย ฆ่า เตะ หรือแบนเจ้าของห้องไม่ได้",
+               "zh": "管理员无法传送、杀死、踢出或封禁房主。"
+            },
+            "HOST only — inventory editing:": {
+               "en": "HOST only — inventory editing:",
+               "ru": "Только хост — управление инвентарём:",
+               "fr": "HÔTE uniquement — gestion d'inventaire :",
+               "es": "Solo ANFITRIÓN — edición del inventario:",
+               "vi": "Chỉ CHỦ PHÒNG — chỉnh sửa túi đồ:",
+               "ti": "เฉพาะเจ้าของห้อง — แก้ไขคลังไอเทม:",
+               "zh": "仅限房主——编辑背包："
+            },
+            "Target: id, nickname, me or @s. OP lasts until disconnect.": {
+               "en": "Target: id, nickname, me or @s. OP lasts until disconnect.",
+               "ru": "Цель: id, ник, me или @s. Права ОП действуют до отключения.",
+               "fr": "Cible : id, pseudo, me ou @s. Les droits expirent à la déconnexion.",
+               "es": "Objetivo: id, nombre, me o @s. Los permisos duran hasta desconectarse.",
+               "vi": "Mục tiêu: id, tên, me hoặc @s. Quyền hết khi ngắt kết nối.",
+               "ti": "เป้าหมาย: id ชื่อ me หรือ @s สิทธิ์หมดเมื่อออกจากห้อง",
+               "zh": "目标：ID、昵称、me 或 @s。管理员权限在断开连接后失效。"
+            },
+            "The host cannot kick itself.": {
+               "en": "The host cannot kick itself.",
+               "ru": "Хост не может выгнать себя.",
+               "fr": "L'hôte ne peut pas s'expulser.",
+               "es": "El anfitrión no puede expulsarse a sí mismo.",
+               "vi": "Chủ phòng không thể tự đuổi mình.",
+               "ti": "เจ้าของห้องเตะตัวเองไม่ได้",
+               "zh": "房主无法踢出自己。"
+            },
+            "Player is already disconnected.": {
+               "en": "Player is already disconnected.",
+               "ru": "Игрок уже отключён.",
+               "fr": "Ce joueur est déjà déconnecté.",
+               "es": "El jugador ya está desconectado.",
+               "vi": "Người chơi đã ngắt kết nối.",
+               "ti": "ผู้เล่นออกจากห้องแล้ว",
+               "zh": "玩家已断开连接。"
+            },
+            "Kicked: ": {
+               "en": "Kicked: ",
+               "ru": "Игрок исключён: ",
+               "fr": "Expulsé : ",
+               "es": "Expulsado: ",
+               "vi": "Đã đuổi: ",
+               "ti": "เตะแล้ว: ",
+               "zh": "已踢出："
+            },
+            "The host cannot ban itself.": {
+               "en": "The host cannot ban itself.",
+               "ru": "Хост не может забанить себя.",
+               "fr": "L'hôte ne peut pas se bannir.",
+               "es": "El anfitrión no puede bloquearse a sí mismo.",
+               "vi": "Chủ phòng không thể tự cấm mình.",
+               "ti": "เจ้าของห้องแบนตัวเองไม่ได้",
+               "zh": "房主无法封禁自己。"
+            },
+            "Banned: ": {
+               "en": "Banned: ",
+               "ru": "Игрок заблокирован: ",
+               "fr": "Banni : ",
+               "es": "Bloqueado: ",
+               "vi": "Đã cấm: ",
+               "ti": "แบนแล้ว: ",
+               "zh": "已封禁："
+            },
+            "Unbanned: ": {
+               "en": "Unbanned: ",
+               "ru": "Разблокирован: ",
+               "fr": "Débanni : ",
+               "es": "Desbloqueado: ",
+               "vi": "Đã bỏ cấm: ",
+               "ti": "ปลดแบนแล้ว: ",
+               "zh": "已解除封禁："
+            },
+            "Not found in blacklist: ": {
+               "en": "Not found in blacklist: ",
+               "ru": "Запись не найдена в чёрном списке: ",
+               "fr": "Absent de la liste noire : ",
+               "es": "No está en la lista de bloqueados: ",
+               "vi": "Không có trong danh sách cấm: ",
+               "ti": "ไม่พบในบัญชีดำ: ",
+               "zh": "黑名单中未找到："
+            },
+            "/give is available after the game starts.": {
+               "en": "/give is available after the game starts.",
+               "ru": "Команда /give доступна после запуска игры.",
+               "fr": "/give est disponible après le lancement du monde.",
+               "es": "/give está disponible tras iniciar el mundo.",
+               "vi": "/give khả dụng sau khi thế giới bắt đầu.",
+               "ti": "ใช้ /give ได้หลังเริ่มโลก",
+               "zh": "启动世界后才能使用 /give。"
+            },
+            "Item not found. Use an item ID.": {
+               "en": "Item not found. Use an item ID.",
+               "ru": "Предмет не найден. Используйте ID предмета.",
+               "fr": "Objet introuvable. Utilisez son identifiant.",
+               "es": "Objeto no encontrado. Usa su ID.",
+               "vi": "Không tìm thấy vật phẩm. Hãy dùng ID.",
+               "ti": "ไม่พบไอเทม โปรดใช้ ID ไอเทม",
+               "zh": "未找到物品，请使用物品 ID。"
+            },
+            "Count must be greater than zero.": {
+               "en": "Count must be greater than zero.",
+               "ru": "Количество должно быть больше нуля.",
+               "fr": "La quantité doit être positive.",
+               "es": "La cantidad debe ser mayor que cero.",
+               "vi": "Số lượng phải lớn hơn không.",
+               "ti": "จำนวนต้องมากกว่าศูนย์",
+               "zh": "数量必须大于零。"
+            },
+            "Player inventory is unavailable.": {
+               "en": "Player inventory is unavailable.",
+               "ru": "Инвентарь игрока недоступен.",
+               "fr": "Inventaire du joueur indisponible.",
+               "es": "El inventario del jugador no está disponible.",
+               "vi": "Túi đồ của người chơi không khả dụng.",
+               "ti": "คลังไอเทมของผู้เล่นไม่พร้อมใช้งาน",
+               "zh": "玩家背包当前不可用。"
+            },
+            "There is no inventory space.": {
+               "en": "There is no inventory space.",
+               "ru": "В инвентаре нет места.",
+               "fr": "L'inventaire est plein.",
+               "es": "No hay espacio en el inventario.",
+               "vi": "Túi đồ đã đầy.",
+               "ti": "คลังไอเทมเต็ม",
+               "zh": "背包空间不足。"
+            },
+            "Given: ": {
+               "en": "Given: ",
+               "ru": "Выдано: ",
+               "fr": "Donné : ",
+               "es": "Entregado: ",
+               "vi": "Đã cấp: ",
+               "ti": "มอบแล้ว: ",
+               "zh": "已给予："
+            },
+            "/xp is available after the game starts.": {
+               "en": "/xp is available after the game starts.",
+               "ru": "Команда /xp доступна после запуска игры.",
+               "fr": "/xp est disponible après le lancement du monde.",
+               "es": "/xp está disponible tras iniciar el mundo.",
+               "vi": "/xp khả dụng sau khi thế giới bắt đầu.",
+               "ti": "ใช้ /xp ได้หลังเริ่มโลก",
+               "zh": "启动世界后才能使用 /xp。"
+            },
+            "XP amount must be greater than zero.": {
+               "en": "XP amount must be greater than zero.",
+               "ru": "Количество опыта должно быть больше нуля.",
+               "fr": "L'expérience doit être positive.",
+               "es": "La experiencia debe ser mayor que cero.",
+               "vi": "Lượng kinh nghiệm phải lớn hơn không.",
+               "ti": "ค่าประสบการณ์ต้องมากกว่าศูนย์",
+               "zh": "经验值必须大于零。"
+            },
+            "Player is unavailable.": {
+               "en": "Player is unavailable.",
+               "ru": "Игрок недоступен.",
+               "fr": "Joueur indisponible.",
+               "es": "Jugador no disponible.",
+               "vi": "Người chơi không khả dụng.",
+               "ti": "ผู้เล่นไม่พร้อมใช้งาน",
+               "zh": "玩家当前不可用。"
+            },
+            "XP granted: ": {
+               "en": "XP granted: ",
+               "ru": "Выдан опыт: ",
+               "fr": "Expérience donnée : ",
+               "es": "Experiencia otorgada: ",
+               "vi": "Đã cấp kinh nghiệm: ",
+               "ti": "มอบประสบการณ์แล้ว: ",
+               "zh": "已给予经验："
+            },
+            "/level is available after the game starts.": {
+               "en": "/level is available after the game starts.",
+               "ru": "Команда /level доступна после запуска игры.",
+               "fr": "/level est disponible après le lancement du monde.",
+               "es": "/level está disponible tras iniciar el mundo.",
+               "vi": "/level khả dụng sau khi thế giới bắt đầu.",
+               "ti": "ใช้ /level ได้หลังเริ่มโลก",
+               "zh": "启动世界后才能使用 /level。"
+            },
+            "Enter a level, for example 20, +5 or -3.": {
+               "en": "Enter a level, for example 20, +5 or -3.",
+               "ru": "Укажите уровень числом, например 20, +5 или -3.",
+               "fr": "Indiquez un niveau, par exemple 20, +5 ou -3.",
+               "es": "Introduce un nivel, por ejemplo 20, +5 o -3.",
+               "vi": "Nhập cấp độ, ví dụ 20, +5 hoặc -3.",
+               "ti": "ระบุเลเวล เช่น 20, +5 หรือ -3",
+               "zh": "请输入等级，例如 20、+5 或 -3。"
+            },
+            "Level set: ": {
+               "en": "Level set: ",
+               "ru": "Уровень установлен: ",
+               "fr": "Niveau défini : ",
+               "es": "Nivel establecido: ",
+               "vi": "Đã đặt cấp: ",
+               "ti": "ตั้งเลเวลแล้ว: ",
+               "zh": "等级已设为："
+            },
+            "Host approval for character import: /importprofile ": {
+               "en": "Host approval for character import: /importprofile ",
+               "ru": "Импорт персонажа — только хост: /importprofile ",
+               "fr": "Accord de l'hôte pour importer : /importprofile ",
+               "es": "Aprobación del anfitrión para importar: /importprofile ",
+               "vi": "Chủ phòng duyệt nhập nhân vật: /importprofile ",
+               "ti": "เจ้าของห้องอนุมัตินำเข้าตัวละคร: /importprofile ",
+               "zh": "房主批准导入角色：/importprofile "
+            },
+            "[PvP] Attack blocked: BOTH players must have PvP enabled!": {
+               "en": "[PvP] Attack blocked: BOTH players must have PvP enabled!",
+               "ru": "[PvP] Урон заблокирован: для боя ОБА игрока должны включить PvP!",
+               "fr": "[PvP] Attaque bloquée : les DEUX joueurs doivent activer le PvP !",
+               "es": "[PvP] Ataque bloqueado: ¡AMBOS jugadores deben activar PvP!",
+               "vi": "[PvP] Đòn đánh bị chặn: CẢ HAI người chơi phải bật PvP!",
+               "ti": "[PvP] โจมตีไม่ได้ ผู้เล่นทั้งสองต้องเปิด PvP!",
+               "zh": "[PvP] 攻击已阻止：双方都必须开启 PvP！"
+            },
+            "[PvP] Player ": {
+               "en": "[PvP] Player ",
+               "ru": "[PvP] Игрок ",
+               "fr": "[PvP] Joueur ",
+               "es": "[PvP] Jugador ",
+               "vi": "[PvP] Người chơi ",
+               "ti": "[PvP] ผู้เล่น ",
+               "zh": "[PvP] 玩家 "
+            },
+            "BACK": {
+               "en": "BACK",
+               "ru": "НАЗАД",
+               "fr": "RETOUR",
+               "es": "VOLVER",
+               "vi": "QUAY LẠI",
+               "ti": "ย้อนกลับ",
+               "zh": "返回"
+            },
+            "INVITE": {
+               "en": "INVITE",
+               "ru": "ПОЗВАТЬ",
+               "fr": "INVITER",
+               "es": "INVITAR",
+               "vi": "MỜI",
+               "ti": "เชิญ",
+               "zh": "邀请"
+            },
+            "KICK": {
+               "en": "KICK",
+               "ru": "КИК",
+               "fr": "EXPULSER",
+               "es": "EXPULSAR",
+               "vi": "ĐÁ",
+               "ti": "เตะ",
+               "zh": "踢出"
+            },
+            "BAN": {
+               "en": "BAN",
+               "ru": "БАН",
+               "fr": "BANNIR",
+               "es": "BANEAR",
+               "vi": "CẤM",
+               "ti": "แบน",
+               "zh": "封禁"
+            },
+            "JOIN LOBBY": {
+               "en": "JOIN LOBBY",
+               "ru": "ПРИСОЕДИНИТЬСЯ К ЛОББИ",
+               "fr": "REJOINDRE LE SALON",
+               "es": "UNIRSE A LA SALA",
+               "vi": "VÀO PHÒNG CHỜ",
+               "ti": "เข้าร่วมล็อบบี้",
+               "zh": "加入大厅"
+            },
+            "MULTIPLAYER": {
+               "en": "MULTIPLAYER",
+               "ru": "СЕТЕВАЯ",
+               "fr": "MULTIJOUEUR",
+               "es": "MULTIJUGADOR",
+               "vi": "NHIỀU NGƯỜI CHƠI",
+               "ti": "ผู้เล่นหลายคน",
+               "zh": "多人游戏"
+            },
+            "WAITING FOR PLAYERS": {
+               "en": "WAITING FOR PLAYERS",
+               "ru": "ОЖИДАНИЕ ИГРОКОВ",
+               "fr": "EN ATTENTE DE JOUEURS",
+               "es": "ESPERANDO JUGADORES",
+               "vi": "ĐANG CHỜ NGƯỜI CHƠI",
+               "ti": "กำลังรอผู้เล่น",
+               "zh": "等待玩家"
+            },
+            "SERVER: ": {
+               "en": "SERVER: ",
+               "ru": "СЕРВЕР: ",
+               "fr": "SERVEUR : ",
+               "es": "SERVIDOR: ",
+               "vi": "MÁY CHỦ: ",
+               "ti": "เซิร์ฟเวอร์: ",
+               "zh": "服务器："
+            },
+            "You": {
+               "en": "You",
+               "ru": "Вы",
+               "fr": "Vous",
+               "es": "Tú",
+               "vi": "Bạn",
+               "ti": "คุณ",
+               "zh": "你"
+            },
+            "YOU": {
+               "en": "YOU",
+               "ru": "ВЫ",
+               "fr": "VOUS",
+               "es": "TÚ",
+               "vi": "BẠN",
+               "ti": "คุณ",
+               "zh": "你"
+            },
+            "COPIED IP": {
+               "en": "COPIED IP",
+               "ru": "СКОПИРОВАН IP",
+               "fr": "IP COPIÉE",
+               "es": "IP COPIADA",
+               "vi": "ĐÃ SAO CHÉP IP",
+               "ti": "คัดลอก IP แล้ว",
+               "zh": "已复制 IP"
+            },
+            "ENTER IP": {
+               "en": "ENTER IP",
+               "ru": "ВВЕДИТЕ IP",
+               "fr": "SAISISSEZ L'IP",
+               "es": "INTRODUCE LA IP",
+               "vi": "NHẬP IP",
+               "ti": "กรอก IP",
+               "zh": "请输入 IP"
+            },
+            "CONNECTING...": {
+               "en": "CONNECTING...",
+               "ru": "ПОДКЛЮЧЕНИЕ...",
+               "fr": "CONNEXION...",
+               "es": "CONECTANDO...",
+               "vi": "ĐANG KẾT NỐI...",
+               "ti": "กำลังเชื่อมต่อ...",
+               "zh": "正在连接…"
+            },
+            "MAXIMUM 5 WORLDS": {
+               "en": "MAXIMUM 5 WORLDS",
+               "ru": "МАКСИМУМ 5 МИРОВ",
+               "fr": "5 MONDES MAXIMUM",
+               "es": "MÁXIMO 5 MUNDOS",
+               "vi": "TỐI ĐA 5 THẾ GIỚI",
+               "ti": "สูงสุด 5 โลก",
+               "zh": "最多 5 个世界"
+            },
+            "STARTING...": {
+               "en": "STARTING...",
+               "ru": "ЗАПУСК...",
+               "fr": "LANCEMENT...",
+               "es": "INICIANDO...",
+               "vi": "ĐANG KHỞI CHẠY...",
+               "ti": "กำลังเริ่ม...",
+               "zh": "正在启动…"
+            },
+            "STOP HOST": {
+               "en": "STOP HOST",
+               "ru": "ОСТАНОВИТЬ",
+               "fr": "ARRÊTER",
+               "es": "DETENER",
+               "vi": "DỪNG THẾ GIỚI",
+               "ti": "หยุดโลก",
+               "zh": "停止世界"
+            },
+            "World Map": {
+               "en": "World Map",
+               "ru": "Карта Мира",
+               "fr": "Carte du monde",
+               "es": "Mapa del mundo",
+               "vi": "Bản đồ thế giới",
+               "ti": "แผนที่โลก",
+               "zh": "世界地图"
+            },
+            "EXPLORED ": {
+               "en": "EXPLORED ",
+               "ru": "ОТКРЫТО ",
+               "fr": "EXPLORÉ ",
+               "es": "EXPLORADO ",
+               "vi": "ĐÃ KHÁM PHÁ ",
+               "ti": "สำรวจแล้ว ",
+               "zh": "已探索 "
+            },
+            "[Dead]": {
+               "en": "[Dead]",
+               "ru": "[Мёртв]",
+               "fr": "[Mort]",
+               "es": "[Muerto]",
+               "vi": "[Đã chết]",
+               "ti": "[ตาย]",
+               "zh": "[已死亡]"
+            },
+            "[Mining: ": {
+               "en": "[Mining: ",
+               "ru": "[Добыча: ",
+               "fr": "[Extraction : ",
+               "es": "[Minando: ",
+               "vi": "[Đang đào: ",
+               "ti": "[กำลังขุด: ",
+               "zh": "[挖掘："
+            },
+            "[Weapon: ": {
+               "en": "[Weapon: ",
+               "ru": "[Оружие: ",
+               "fr": "[Arme : ",
+               "es": "[Arma: ",
+               "vi": "[Vũ khí: ",
+               "ti": "[อาวุธ: ",
+               "zh": "[武器："
+            },
+            "[Building: ": {
+               "en": "[Building: ",
+               "ru": "[Стройка: ",
+               "fr": "[Construction : ",
+               "es": "[Construyendo: ",
+               "vi": "[Đang xây: ",
+               "ti": "[กำลังสร้าง: ",
+               "zh": "[建造："
+            },
+            "[Item: ": {
+               "en": "[Item: ",
+               "ru": "[Припас: ",
+               "fr": "[Objet : ",
+               "es": "[Objeto: ",
+               "vi": "[Vật phẩm: ",
+               "ti": "[ไอเทม: ",
+               "zh": "[物品："
+            },
+            "[Moving]": {
+               "en": "[Moving]",
+               "ru": "[В пути]",
+               "fr": "[En mouvement]",
+               "es": "[En movimiento]",
+               "vi": "[Đang di chuyển]",
+               "ti": "[กำลังเคลื่อนที่]",
+               "zh": "[移动中]"
+            },
+            "[Idle]": {
+               "en": "[Idle]",
+               "ru": "[Свободен]",
+               "fr": "[Au repos]",
+               "es": "[Inactivo]",
+               "vi": "[Đang rảnh]",
+               "ti": "[ว่าง]",
+               "zh": "[空闲]"
+            },
+            "PAUSE": {
+               "en": "PAUSE",
+               "ru": "ПАУЗА",
+               "fr": "PAUSE",
+               "es": "PAUSA",
+               "vi": "TẠM DỪNG",
+               "ti": "หยุดชั่วคราว",
+               "zh": "暂停"
+            },
+            "RETURN": {
+               "en": "RETURN",
+               "ru": "ВЕРНУТЬСЯ",
+               "fr": "REPRENDRE",
+               "es": "CONTINUAR",
+               "vi": "TIẾP TỤC",
+               "ti": "เล่นต่อ",
+               "zh": "继续游戏"
+            },
+            "MAIN MENU": {
+               "en": "MAIN MENU",
+               "ru": "ВЫЙТИ В МЕНЮ",
+               "fr": "MENU PRINCIPAL",
+               "es": "MENÚ PRINCIPAL",
+               "vi": "MENU CHÍNH",
+               "ti": "เมนูหลัก",
+               "zh": "主菜单"
+            },
+            "EXIT GAME": {
+               "en": "EXIT GAME",
+               "ru": "ВЫЙТИ ИЗ ИГРЫ",
+               "fr": "QUITTER LE JEU",
+               "es": "SALIR DEL JUEGO",
+               "vi": "THOÁT TRÒ CHƠI",
+               "ti": "ออกจากเกม",
+               "zh": "退出游戏"
+            },
+            "PVP MODE: ": {
+               "en": "PVP MODE: ",
+               "ru": "РЕЖИМ PVP: ",
+               "fr": "MODE PVP : ",
+               "es": "MODO PVP: ",
+               "vi": "CHẾ ĐỘ PVP: ",
+               "ti": "โหมด PVP: ",
+               "zh": "PVP 模式："
+            },
+            "ON": {
+               "en": "ON",
+               "ru": "ВКЛ",
+               "fr": "OUI",
+               "es": "SÍ",
+               "vi": "BẬT",
+               "ti": "เปิด",
+               "zh": "开启"
+            },
+            "OFF": {
+               "en": "OFF",
+               "ru": "ВЫКЛ",
+               "fr": "NON",
+               "es": "NO",
+               "vi": "TẮT",
+               "ti": "ปิด",
+               "zh": "关闭"
+            },
+            "PROFILES": {
+               "en": "PROFILES",
+               "ru": "ПРОФИЛИ",
+               "fr": "PROFILS",
+               "es": "PERFILES",
+               "vi": "HỒ SƠ",
+               "ti": "โปรไฟล์",
+               "zh": "角色档案"
+            },
+            "DELETE": {
+               "en": "DELETE",
+               "ru": "УДАЛИТЬ",
+               "fr": "SUPPRIMER",
+               "es": "ELIMINAR",
+               "vi": "XÓA",
+               "ti": "ลบ",
+               "zh": "删除"
+            },
+            "EMPTY": {
+               "en": "EMPTY",
+               "ru": "ПУСТО",
+               "fr": "VIDE",
+               "es": "VACÍO",
+               "vi": "TRỐNG",
+               "ti": "ว่าง",
+               "zh": "空"
+            },
+            "NO NICKNAME SET": {
+               "en": "NO NICKNAME SET",
+               "ru": "НИК НЕ УСТАНОВЛЕН",
+               "fr": "PSEUDO MANQUANT",
+               "es": "FALTA EL NOMBRE",
+               "vi": "CHƯA ĐẶT TÊN",
+               "ti": "ยังไม่ได้ตั้งชื่อ",
+               "zh": "尚未设置昵称"
+            },
+            "Set your nickname in the Character menu before multiplayer. Go there now?": {
+               "en": "Set your nickname in the Character menu before multiplayer. Go there now?",
+               "ru": "Перед мультиплеером установи себе ник в меню Персонаж. Перейти туда?",
+               "fr": "Choisissez un pseudo dans le menu Personnage avant de jouer en ligne. L'ouvrir ?",
+               "es": "Elige un nombre en el menú Personaje antes de jugar en línea. ¿Abrirlo ahora?",
+               "vi": "Đặt tên trong menu Nhân vật trước khi chơi mạng. Mở ngay?",
+               "ti": "ตั้งชื่อในเมนูตัวละครก่อนเล่นหลายคน ไปที่เมนูนั้นหรือไม่?",
+               "zh": "请先在角色菜单设置昵称，再进入多人游戏。现在前往？"
+            },
+            "SINGLE PLAYER": {
+               "en": "SINGLE PLAYER",
+               "ru": "ОДИНОЧНАЯ",
+               "fr": "JEU SOLO",
+               "es": "UN JUGADOR",
+               "vi": "CHƠI ĐƠN",
+               "ti": "ผู้เล่นคนเดียว",
+               "zh": "单人游戏"
+            },
+            "CHARACTER": {
+               "en": "CHARACTER",
+               "ru": "ПЕРСОНАЖ",
+               "fr": "PERSONNAGE",
+               "es": "PERSONAJE",
+               "vi": "NHÂN VẬT",
+               "ti": "ตัวละคร",
+               "zh": "角色"
+            },
+            "EXIT": {
+               "en": "EXIT",
+               "ru": "ВЫХОД",
+               "fr": "QUITTER",
+               "es": "SALIR",
+               "vi": "THOÁT",
+               "ti": "ออก",
+               "zh": "退出"
+            },
+            "WORLDS": {
+               "en": "WORLDS",
+               "ru": "МИРЫ",
+               "fr": "MONDES",
+               "es": "MUNDOS",
+               "vi": "THẾ GIỚI",
+               "ti": "โลก",
+               "zh": "世界"
+            },
+            "+ NEW WORLD": {
+               "en": "+ NEW WORLD",
+               "ru": "+ НОВЫЙ МИР",
+               "fr": "+ NOUVEAU MONDE",
+               "es": "+ NUEVO MUNDO",
+               "vi": "+ THẾ GIỚI MỚI",
+               "ti": "+ โลกใหม่",
+               "zh": "+ 新建世界"
+            },
+            "DELETE WORLD": {
+               "en": "DELETE WORLD",
+               "ru": "УДАЛИТЬ МИР",
+               "fr": "SUPPRIMER MONDE",
+               "es": "ELIMINAR MUNDO",
+               "vi": "XÓA THẾ GIỚI",
+               "ti": "ลบโลก",
+               "zh": "删除世界"
+            },
+            "RENAME WORLD": {
+               "en": "RENAME WORLD",
+               "ru": "ПЕРЕИМЕНОВАТЬ МИР",
+               "fr": "RENOMMER LE MONDE",
+               "es": "RENOMBRAR MUNDO",
+               "vi": "ĐỔI TÊN THẾ GIỚI",
+               "ti": "เปลี่ยนชื่อโลก",
+               "zh": "重命名世界"
+            },
+            "RENAME": {
+               "en": "RENAME",
+               "ru": "ПЕРЕИМЕНОВАТЬ",
+               "fr": "RENOMMER",
+               "es": "RENOMBRAR",
+               "vi": "ĐỔI TÊN",
+               "ti": "เปลี่ยนชื่อ",
+               "zh": "重命名"
+            },
+            "(EMPTY)": {
+               "en": "(EMPTY)",
+               "ru": "(ПУСТО)",
+               "fr": "(VIDE)",
+               "es": "(VACÍO)",
+               "vi": "(TRỐNG)",
+               "ti": "(ว่าง)",
+               "zh": "（空）"
+            },
+            "MAX 5 WORLDS": {
+               "en": "MAX 5 WORLDS",
+               "ru": "МАКСИМУМ 5 МИРОВ",
+               "fr": "5 MONDES MAXIMUM",
+               "es": "MÁXIMO 5 MUNDOS",
+               "vi": "TỐI ĐA 5 THẾ GIỚI",
+               "ti": "สูงสุด 5 โลก",
+               "zh": "最多 5 个世界"
+            },
+            "World {0}": {
+               "en": "World {0}",
+               "ru": "Мир {0}",
+               "fr": "Monde {0}",
+               "es": "Mundo {0}",
+               "vi": "Thế giới {0}",
+               "ti": "โลก {0}",
+               "zh": "世界 {0}"
+            },
+            "Character {0}": {
+               "en": "Character {0}",
+               "ru": "Персонаж {0}",
+               "fr": "Personnage {0}",
+               "es": "Personaje {0}",
+               "vi": "Nhân vật {0}",
+               "ti": "ตัวละคร {0}",
+               "zh": "角色 {0}"
+            },
+            "Delete world \"{0}\" with its save?": {
+               "en": "Delete world \"{0}\" with its save?",
+               "ru": "Удалить мир «{0}» вместе с сохранением?",
+               "fr": "Supprimer le monde « {0} » et sa sauvegarde ?",
+               "es": "¿Eliminar el mundo «{0}» y su partida guardada?",
+               "vi": "Xóa thế giới “{0}” cùng dữ liệu lưu?",
+               "ti": "ลบโลก “{0}” พร้อมข้อมูลบันทึกหรือไม่?",
+               "zh": "删除世界“{0}”及其存档？"
+            },
+            "Delete profile \"{0}\" and all its items?": {
+               "en": "Delete profile \"{0}\" and all its items?",
+               "ru": "Удалить профиль «{0}» вместе с инвентарём?",
+               "fr": "Supprimer le profil « {0} » et tous ses objets ?",
+               "es": "¿Eliminar el perfil «{0}» y todos sus objetos?",
+               "vi": "Xóa hồ sơ “{0}” cùng toàn bộ vật phẩm?",
+               "ti": "ลบโปรไฟล์ “{0}” และไอเทมทั้งหมดหรือไม่?",
+               "zh": "删除角色“{0}”及其所有物品？"
+            },
+            "{0} is typing": {
+               "en": "{0} is typing",
+               "ru": "{0} печатает",
+               "fr": "{0} écrit",
+               "es": "{0} está escribiendo",
+               "vi": "{0} đang nhập",
+               "ti": "{0} กำลังพิมพ์",
+               "zh": "{0} 正在输入"
+            },
+            "{0} and {1} others are typing": {
+               "en": "{0} and {1} others are typing",
+               "ru": "{0} и ещё {1} печатают",
+               "fr": "{0} et {1} autres écrivent",
+               "es": "{0} y {1} más están escribiendo",
+               "vi": "{0} và {1} người khác đang nhập",
+               "ti": "{0} และอีก {1} คนกำลังพิมพ์",
+               "zh": "{0} 等 {1} 人正在输入"
+            },
+            "World Map • wheel zoom {0}% • M / ESC to close": {
+               "en": "World Map • wheel zoom {0}% • M / ESC to close",
+               "ru": "Карта мира • колесо — масштаб {0}% • M / ESC — закрыть",
+               "fr": "Carte du monde • molette : zoom {0}% • M / ESC : fermer",
+               "es": "Mapa del mundo • rueda: zoom {0}% • M / ESC: cerrar",
+               "vi": "Bản đồ thế giới • con lăn: thu phóng {0}% • M / ESC: đóng",
+               "ti": "แผนที่โลก • ล้อเมาส์: ซูม {0}% • M / ESC: ปิด",
+               "zh": "世界地图 • 滚轮缩放 {0}% • M / ESC 关闭"
+            },
+            "You are now an operator. /help": {
+               "en": "You are now an operator. /help",
+               "ru": "Вам выданы права оператора. /help",
+               "fr": "Vous êtes opérateur. /help",
+               "es": "Ahora eres operador. /help",
+               "vi": "Bạn đã có quyền quản trị. /help",
+               "ti": "คุณได้รับสิทธิ์ผู้ดูแลแล้ว /help",
+               "zh": "你已获得管理员权限。/help"
+            },
+            "Operator permission removed.": {
+               "en": "Operator permission removed.",
+               "ru": "Права оператора сняты.",
+               "fr": "Droits opérateur retirés.",
+               "es": "Permisos de operador retirados.",
+               "vi": "Đã thu hồi quyền quản trị.",
+               "ti": "ถอนสิทธิ์ผู้ดูแลแล้ว",
+               "zh": "管理员权限已移除。"
+            },
+            "X-Ray enabled for you!": {
+               "en": "X-Ray enabled for you!",
+               "ru": "Вам выдан X-Ray!",
+               "fr": "Vision X-Ray activée !",
+               "es": "¡Visión X-Ray activada!",
+               "vi": "Đã bật nhìn xuyên X-Ray!",
+               "ti": "เปิด X-Ray ให้คุณแล้ว!",
+               "zh": "已为你开启透视！"
+            },
+            "X-Ray disabled for you.": {
+               "en": "X-Ray disabled for you.",
+               "ru": "Хост отключил вам X-Ray.",
+               "fr": "Vision X-Ray désactivée.",
+               "es": "Visión X-Ray desactivada.",
+               "vi": "Đã tắt nhìn xuyên X-Ray.",
+               "ti": "ปิด X-Ray ให้คุณแล้ว",
+               "zh": "你的透视已关闭。"
+            },
+            "PvP enabled.": {
+               "en": "PvP enabled.",
+               "ru": "PvP включён.",
+               "fr": "PvP activé.",
+               "es": "PvP activado.",
+               "vi": "Đã bật PvP.",
+               "ti": "เปิด PvP แล้ว",
+               "zh": "PvP 已开启。"
+            },
+            "PvP disabled.": {
+               "en": "PvP disabled.",
+               "ru": "PvP выключен.",
+               "fr": "PvP désactivé.",
+               "es": "PvP desactivado.",
+               "vi": "Đã tắt PvP.",
+               "ti": "ปิด PvP แล้ว",
+               "zh": "PvP 已关闭。"
+            },
+            "Imported: ": {
+               "en": "Imported: ",
+               "ru": "Импортирован: ",
+               "fr": "Importé : ",
+               "es": "Importado: ",
+               "vi": "Đã nhập: ",
+               "ti": "นำเข้าแล้ว: ",
+               "zh": "已导入："
+            },
+            "Time: ": {
+               "en": "Time: ",
+               "ru": "Время: ",
+               "fr": "Heure : ",
+               "es": "Hora: ",
+               "vi": "Thời gian: ",
+               "ti": "เวลา: ",
+               "zh": "时间："
+            },
+            "Rules: doDaylightCycle, doMobSpawning": {
+               "en": "Rules: doDaylightCycle, doMobSpawning",
+               "ru": "Правила: doDaylightCycle, doMobSpawning",
+               "fr": "Règles : doDaylightCycle, doMobSpawning",
+               "es": "Reglas: doDaylightCycle, doMobSpawning",
+               "vi": "Luật: doDaylightCycle, doMobSpawning",
+               "ti": "กฎ: doDaylightCycle, doMobSpawning",
+               "zh": "规则：doDaylightCycle、doMobSpawning"
+            },
+            "Target unavailable.": {
+               "en": "Target unavailable.",
+               "ru": "Цель недоступна.",
+               "fr": "Cible indisponible.",
+               "es": "Objetivo no disponible.",
+               "vi": "Mục tiêu không khả dụng.",
+               "ti": "เป้าหมายไม่พร้อมใช้งาน",
+               "zh": "目标当前不可用。"
+            },
+            "Player not found or invalid coordinates.": {
+               "en": "Player not found or invalid coordinates.",
+               "ru": "Игрок не найден или неверные координаты.",
+               "fr": "Joueur introuvable ou coordonnées invalides.",
+               "es": "Jugador no encontrado o coordenadas no válidas.",
+               "vi": "Không tìm thấy người chơi hoặc tọa độ không hợp lệ.",
+               "ti": "ไม่พบผู้เล่นหรือพิกัดไม่ถูกต้อง",
+               "zh": "未找到玩家或坐标无效。"
+            },
+            "Inventory ": {
+               "en": "Inventory ",
+               "ru": "Инвентарь ",
+               "fr": "Inventaire ",
+               "es": "Inventario ",
+               "vi": "Túi đồ ",
+               "ti": "คลังไอเทม ",
+               "zh": "背包 "
+            },
+            "Item not found.": {
+               "en": "Item not found.",
+               "ru": "Предмет не найден.",
+               "fr": "Objet introuvable.",
+               "es": "Objeto no encontrado.",
+               "vi": "Không tìm thấy vật phẩm.",
+               "ti": "ไม่พบไอเทม",
+               "zh": "未找到物品。"
+            },
+            "HOST": {
+               "en": "HOST",
+               "ru": "ХОСТ",
+               "fr": "HÔTE",
+               "es": "ANFITRIÓN",
+               "vi": "CHỦ PHÒNG",
+               "ti": "เจ้าของห้อง",
+               "zh": "房主"
+            },
+            "Players: ": {
+               "en": "Players: ",
+               "ru": "Игроки: ",
+               "fr": "Joueurs : ",
+               "es": "Jugadores: ",
+               "vi": "Người chơi: ",
+               "ti": "ผู้เล่น: ",
+               "zh": "玩家："
+            },
+            "Operators: ": {
+               "en": "Operators: ",
+               "ru": "Операторы: ",
+               "fr": "Opérateurs : ",
+               "es": "Operadores: ",
+               "vi": "Quản trị viên: ",
+               "ti": "ผู้ดูแล: ",
+               "zh": "管理员："
+            },
+            "Player": {
+               "en": "Player",
+               "ru": "Игрок",
+               "fr": "Joueur",
+               "es": "Jugador",
+               "vi": "Người chơi",
+               "ti": "ผู้เล่น",
+               "zh": "玩家"
+            },
+            "item #": {
+               "en": "item #",
+               "ru": "предмет #",
+               "fr": "objet n° ",
+               "es": "objeto #",
+               "vi": "vật phẩm #",
+               "ti": "ไอเทม #",
+               "zh": "物品 #"
+            },
+            "Items": {
+               "en": "Items",
+               "ru": "Предметы",
+               "fr": "Objets",
+               "es": "Objetos",
+               "vi": "Vật phẩm",
+               "ti": "ไอเทม",
+               "zh": "物品"
+            },
+            "Armor": {
+               "en": "Armor",
+               "ru": "Броня",
+               "fr": "Armure",
+               "es": "Armadura",
+               "vi": "Giáp",
+               "ti": "เกราะ",
+               "zh": "护甲"
+            },
+            "Social armor": {
+               "en": "Social armor",
+               "ru": "Внешний вид",
+               "fr": "Tenue",
+               "es": "Aspecto",
+               "vi": "Trang phục",
+               "ti": "ชุดตกแต่ง",
+               "zh": "外观装备"
+            },
+            "Ammo": {
+               "en": "Ammo",
+               "ru": "Боеприпасы",
+               "fr": "Munitions",
+               "es": "Munición",
+               "vi": "Đạn",
+               "ti": "กระสุน",
+               "zh": "弹药"
+            },
+            "KICKED BY HOST": {
+               "en": "KICKED BY HOST",
+               "ru": "Исключён хостом",
+               "fr": "Expulsé par l'hôte",
+               "es": "Expulsado por el anfitrión",
+               "vi": "Bị chủ phòng đuổi",
+               "ti": "ถูกเจ้าของห้องเตะ",
+               "zh": "已被房主踢出"
+            },
+            "BANNED BY HOST": {
+               "en": "BANNED BY HOST",
+               "ru": "Заблокирован хостом",
+               "fr": "Banni par l'hôte",
+               "es": "Bloqueado por el anfitrión",
+               "vi": "Bị chủ phòng cấm",
+               "ti": "ถูกเจ้าของห้องแบน",
+               "zh": "已被房主封禁"
+            },
+            "SERVER RUNNING :{0}": {
+               "en": "SERVER RUNNING :{0}",
+               "ru": "Сервер запущен :{0}",
+               "fr": "Serveur actif :{0}",
+               "es": "Servidor activo :{0}",
+               "vi": "Máy chủ đang chạy :{0}",
+               "ti": "เซิร์ฟเวอร์ทำงาน :{0}",
+               "zh": "服务器运行中 :{0}"
+            },
+            "SERVER ERROR: {0}": {
+               "en": "SERVER ERROR: {0}",
+               "ru": "Ошибка сервера: {0}",
+               "fr": "Erreur serveur : {0}",
+               "es": "Error del servidor: {0}",
+               "vi": "Lỗi máy chủ: {0}",
+               "ti": "ข้อผิดพลาดเซิร์ฟเวอร์: {0}",
+               "zh": "服务器错误：{0}"
+            },
+            "CONNECTION FAILED: {0}": {
+               "en": "CONNECTION FAILED: {0}",
+               "ru": "Ошибка подключения: {0}",
+               "fr": "Échec de connexion : {0}",
+               "es": "Error de conexión: {0}",
+               "vi": "Kết nối thất bại: {0}",
+               "ti": "เชื่อมต่อล้มเหลว: {0}",
+               "zh": "连接失败：{0}"
+            },
+            "CLIENT CONNECTED - HANDSHAKE": {
+               "en": "CLIENT CONNECTED - HANDSHAKE",
+               "ru": "Клиент подключён — проверка",
+               "fr": "Client connecté — vérification",
+               "es": "Cliente conectado — verificando",
+               "vi": "Máy khách đã kết nối — xác minh",
+               "ti": "ไคลเอนต์เชื่อมต่อแล้ว — กำลังตรวจสอบ",
+               "zh": "客户端已连接——正在验证"
+            },
+            "CONNECTED - HANDSHAKE": {
+               "en": "CONNECTED - HANDSHAKE",
+               "ru": "Подключено — проверка",
+               "fr": "Connecté — vérification",
+               "es": "Conectado — verificando",
+               "vi": "Đã kết nối — xác minh",
+               "ti": "เชื่อมต่อแล้ว — กำลังตรวจสอบ",
+               "zh": "已连接——正在验证"
+            },
+            "PLAYER {0} CONNECTED": {
+               "en": "PLAYER {0} CONNECTED",
+               "ru": "Игрок {0} подключился",
+               "fr": "Joueur {0} connecté",
+               "es": "Jugador {0} conectado",
+               "vi": "Người chơi {0} đã kết nối",
+               "ti": "ผู้เล่น {0} เชื่อมต่อแล้ว",
+               "zh": "玩家 {0} 已连接"
+            },
+            "PLAYER {0} LEFT": {
+               "en": "PLAYER {0} LEFT",
+               "ru": "Игрок {0} отключился",
+               "fr": "Joueur {0} déconnecté",
+               "es": "Jugador {0} desconectado",
+               "vi": "Người chơi {0} đã rời đi",
+               "ti": "ผู้เล่น {0} ออกจากห้องแล้ว",
+               "zh": "玩家 {0} 已离开"
+            },
+            "CONNECTED AS PLAYER {0}": {
+               "en": "CONNECTED AS PLAYER {0}",
+               "ru": "Подключён как игрок {0}",
+               "fr": "Connecté en tant que joueur {0}",
+               "es": "Conectado como jugador {0}",
+               "vi": "Đã kết nối với ID người chơi {0}",
+               "ti": "เชื่อมต่อเป็นผู้เล่น {0}",
+               "zh": "已作为玩家 {0} 连接"
+            },
+            "RETURN_TO_LOBBY": {
+               "en": "RETURN_TO_LOBBY",
+               "ru": "Возврат в лобби",
+               "fr": "Retour au salon",
+               "es": "Volviendo a la sala",
+               "vi": "Trở về phòng chờ",
+               "ti": "กลับสู่ล็อบบี้",
+               "zh": "返回大厅"
+            },
+            "HOST DISCONNECTED": {
+               "en": "HOST DISCONNECTED",
+               "ru": "Хост отключился",
+               "fr": "Hôte déconnecté",
+               "es": "El anfitrión se desconectó",
+               "vi": "Chủ phòng đã ngắt kết nối",
+               "ti": "เจ้าของห้องออกแล้ว",
+               "zh": "房主已断开连接"
+            },
+            "WORLD RECEIVED": {
+               "en": "WORLD RECEIVED",
+               "ru": "Мир получен",
+               "fr": "Monde reçu",
+               "es": "Mundo recibido",
+               "vi": "Đã nhận thế giới",
+               "ti": "ได้รับข้อมูลโลกแล้ว",
+               "zh": "已接收世界"
+            },
+            "TREASURE CHEST LOCKED": {
+               "en": "TREASURE CHEST LOCKED",
+               "ru": "Сундук сокровищ заперт",
+               "fr": "Coffre au trésor verrouillé",
+               "es": "Cofre del tesoro cerrado",
+               "vi": "Rương kho báu bị khóa",
+               "ti": "หีบสมบัติถูกล็อก",
+               "zh": "宝箱已锁定"
+            },
+            "DISCONNECTED": {
+               "en": "DISCONNECTED",
+               "ru": "Отключено",
+               "fr": "Déconnecté",
+               "es": "Desconectado",
+               "vi": "Đã ngắt kết nối",
+               "ti": "ตัดการเชื่อมต่อแล้ว",
+               "zh": "已断开连接"
+            },
+            "NETWORK ERROR: {0}": {
+               "en": "NETWORK ERROR: {0}",
+               "ru": "Ошибка сети: {0}",
+               "fr": "Erreur réseau : {0}",
+               "es": "Error de red: {0}",
+               "vi": "Lỗi mạng: {0}",
+               "ti": "ข้อผิดพลาดเครือข่าย: {0}",
+               "zh": "网络错误：{0}"
+            },
+            "ENTITY SPAWN ERROR: {0}": {
+               "en": "ENTITY SPAWN ERROR: {0}",
+               "ru": "Ошибка создания сущности: {0}",
+               "fr": "Erreur de création d'entité : {0}",
+               "es": "Error al crear entidad: {0}",
+               "vi": "Lỗi tạo thực thể: {0}",
+               "ti": "สร้างเอนทิตีล้มเหลว: {0}",
+               "zh": "实体生成错误：{0}"
+            },
+            "PROJECTILE SPAWN ERROR: {0}": {
+               "en": "PROJECTILE SPAWN ERROR: {0}",
+               "ru": "Ошибка создания снаряда: {0}",
+               "fr": "Erreur de création de projectile : {0}",
+               "es": "Error al crear proyectil: {0}",
+               "vi": "Lỗi tạo đạn: {0}",
+               "ti": "สร้างกระสุนล้มเหลว: {0}",
+               "zh": "弹射物生成错误：{0}"
+            },
+            "Coal ore": {
+               "en": "Coal ore",
+               "ru": "Угольная руда",
+               "fr": "Minerai de charbon",
+               "es": "Mineral de carbón",
+               "vi": "Quặng than",
+               "ti": "แร่ถ่านหิน",
+               "zh": "煤矿石"
+            },
+            "Bronze ore": {
+               "en": "Bronze ore",
+               "ru": "Бронзовая руда",
+               "fr": "Minerai de bronze",
+               "es": "Mineral de bronce",
+               "vi": "Quặng đồng thiếc",
+               "ti": "แร่ทองสัมฤทธิ์",
+               "zh": "青铜矿石"
+            },
+            "Iron ore": {
+               "en": "Iron ore",
+               "ru": "Железная руда",
+               "fr": "Minerai de fer",
+               "es": "Mineral de hierro",
+               "vi": "Quặng sắt",
+               "ti": "แร่เหล็ก",
+               "zh": "铁矿石"
+            },
+            "Gold ore": {
+               "en": "Gold ore",
+               "ru": "Золотая руда",
+               "fr": "Minerai d'or",
+               "es": "Mineral de oro",
+               "vi": "Quặng vàng",
+               "ti": "แร่ทองคำ",
+               "zh": "金矿石"
+            },
+            "Diamond ore": {
+               "en": "Diamond ore",
+               "ru": "Алмазная руда",
+               "fr": "Minerai de diamant",
+               "es": "Mineral de diamante",
+               "vi": "Quặng kim cương",
+               "ti": "แร่เพชร",
+               "zh": "钻石矿石"
+            },
+            "Fire ore": {
+               "en": "Fire ore",
+               "ru": "Огненная руда",
+               "fr": "Minerai de feu",
+               "es": "Mineral de fuego",
+               "vi": "Quặng lửa",
+               "ti": "แร่ไฟ",
+               "zh": "火矿石"
+            },
+            "Chest": {
+               "en": "Chest",
+               "ru": "Сундук",
+               "fr": "Coffre",
+               "es": "Cofre",
+               "vi": "Rương",
+               "ti": "หีบ",
+               "zh": "箱子"
+            },
+            "Golden chest": {
+               "en": "Golden chest",
+               "ru": "Золотой сундук",
+               "fr": "Coffre doré",
+               "es": "Cofre dorado",
+               "vi": "Rương vàng",
+               "ti": "หีบทอง",
+               "zh": "黄金箱子"
+            },
+            "Treasure chest": {
+               "en": "Treasure chest",
+               "ru": "Сундук сокровищ",
+               "fr": "Coffre au trésor",
+               "es": "Cofre del tesoro",
+               "vi": "Rương kho báu",
+               "ti": "หีบสมบัติ",
+               "zh": "宝箱"
+            },
+            "Life crystal": {
+               "en": "Life crystal",
+               "ru": "Кристалл жизни",
+               "fr": "Cristal de vie",
+               "es": "Cristal de vida",
+               "vi": "Tinh thể sự sống",
+               "ti": "คริสตัลชีวิต",
+               "zh": "生命水晶"
+            },
+            "Life crystal base": {
+               "en": "Life crystal base",
+               "ru": "Основание кристалла жизни",
+               "fr": "Socle de cristal de vie",
+               "es": "Base de cristal de vida",
+               "vi": "Đế tinh thể sự sống",
+               "ti": "ฐานคริสตัลชีวิต",
+               "zh": "生命水晶底座"
+            },
+            "Core": {
+               "en": "Core",
+               "ru": "Ядро",
+               "fr": "Noyau",
+               "es": "Núcleo",
+               "vi": "Lõi",
+               "ti": "แกนกลาง",
+               "zh": "核心"
+            },
+            "Bedrock": {
+               "en": "Bedrock",
+               "ru": "Коренная порода",
+               "fr": "Roche-mère",
+               "es": "Roca madre",
+               "vi": "Đá nền",
+               "ti": "หินดาน",
+               "zh": "基岩"
+            },
+            "Obsidian": {
+               "en": "Obsidian",
+               "ru": "Обсидиан",
+               "fr": "Obsidienne",
+               "es": "Obsidiana",
+               "vi": "Hắc diện thạch",
+               "ti": "ออบซิเดียน",
+               "zh": "黑曜石"
+            },
+            "Stone": {
+               "en": "Stone",
+               "ru": "Камень",
+               "fr": "Pierre",
+               "es": "Piedra",
+               "vi": "Đá",
+               "ti": "หิน",
+               "zh": "石头"
+            },
+            "Dirt": {
+               "en": "Dirt",
+               "ru": "Земля",
+               "fr": "Terre",
+               "es": "Tierra",
+               "vi": "Đất",
+               "ti": "ดิน",
+               "zh": "泥土"
+            },
+            "Plowed dirt": {
+               "en": "Plowed dirt",
+               "ru": "Вспаханная земля",
+               "fr": "Terre labourée",
+               "es": "Tierra arada",
+               "vi": "Đất đã cày",
+               "ti": "ดินไถ",
+               "zh": "耕地"
+            },
+            "Grass": {
+               "en": "Grass",
+               "ru": "Трава",
+               "fr": "Herbe",
+               "es": "Hierba",
+               "vi": "Cỏ",
+               "ti": "หญ้า",
+               "zh": "草"
+            },
+            "Tall grass": {
+               "en": "Tall grass",
+               "ru": "Высокая трава",
+               "fr": "Herbes hautes",
+               "es": "Hierba alta",
+               "vi": "Cỏ cao",
+               "ti": "หญ้าสูง",
+               "zh": "高草"
+            },
+            "Tree": {
+               "en": "Tree",
+               "ru": "Дерево",
+               "fr": "Arbre",
+               "es": "Árbol",
+               "vi": "Cây",
+               "ti": "ต้นไม้",
+               "zh": "树"
+            },
+            "Wood": {
+               "en": "Wood",
+               "ru": "Древесина",
+               "fr": "Bois",
+               "es": "Madera",
+               "vi": "Gỗ",
+               "ti": "ไม้",
+               "zh": "木材"
+            },
+            "Sand": {
+               "en": "Sand",
+               "ru": "Песок",
+               "fr": "Sable",
+               "es": "Arena",
+               "vi": "Cát",
+               "ti": "ทราย",
+               "zh": "沙子"
+            },
+            "Clay": {
+               "en": "Clay",
+               "ru": "Глина",
+               "fr": "Argile",
+               "es": "Arcilla",
+               "vi": "Đất sét",
+               "ti": "ดินเหนียว",
+               "zh": "黏土"
+            },
+            "Block #": {
+               "en": "Block #",
+               "ru": "Блок #",
+               "fr": "Bloc n° ",
+               "es": "Bloque #",
+               "vi": "Khối #",
+               "ti": "บล็อก #",
+               "zh": "方块 #"
+            },
+            "Water": {
+               "en": "Water",
+               "ru": "Вода",
+               "fr": "Eau",
+               "es": "Agua",
+               "vi": "Nước",
+               "ti": "น้ำ",
+               "zh": "水"
+            },
+            "Lava": {
+               "en": "Lava",
+               "ru": "Лава",
+               "fr": "Lave",
+               "es": "Lava",
+               "vi": "Dung nham",
+               "ti": "ลาวา",
+               "zh": "熔岩"
+            },
+            "Acid": {
+               "en": "Acid",
+               "ru": "Кислота",
+               "fr": "Acide",
+               "es": "Ácido",
+               "vi": "Axit",
+               "ti": "กรด",
+               "zh": "酸液"
+            },
+            "Liquid #": {
+               "en": "Liquid #",
+               "ru": "Жидкость #",
+               "fr": "Liquide n° ",
+               "es": "Líquido #",
+               "vi": "Chất lỏng #",
+               "ti": "ของเหลว #",
+               "zh": "液体 #"
+            },
+            "Wall: ": {
+               "en": "Wall: ",
+               "ru": "Стена: ",
+               "fr": "Mur : ",
+               "es": "Pared: ",
+               "vi": "Tường: ",
+               "ti": "ผนัง: ",
+               "zh": "墙："
+            },
+            "<player>": {
+               "en": "<player>",
+               "ru": "<игрок>",
+               "fr": "<joueur>",
+               "es": "<jugador>",
+               "vi": "<người_chơi>",
+               "ti": "<ผู้เล่น>",
+               "zh": "<玩家>"
+            },
+            "[player]": {
+               "en": "[player]",
+               "ru": "[игрок]",
+               "fr": "[joueur]",
+               "es": "[jugador]",
+               "vi": "[người_chơi]",
+               "ti": "[ผู้เล่น]",
+               "zh": "[玩家]"
+            },
+            "<id|nick>": {
+               "en": "<id|nick>",
+               "ru": "<id|ник>",
+               "fr": "<id|pseudo>",
+               "es": "<id|nombre>",
+               "vi": "<id|tên>",
+               "ti": "<id|ชื่อ>",
+               "zh": "<ID|昵称>"
+            },
+            "[id|nick]": {
+               "en": "[id|nick]",
+               "ru": "[id|ник]",
+               "fr": "[id|pseudo]",
+               "es": "[id|nombre]",
+               "vi": "[id|tên]",
+               "ti": "[id|ชื่อ]",
+               "zh": "[ID|昵称]"
+            },
+            "<nick|ip>": {
+               "en": "<nick|ip>",
+               "ru": "<ник|IP>",
+               "fr": "<pseudo|IP>",
+               "es": "<nombre|IP>",
+               "vi": "<tên|IP>",
+               "ti": "<ชื่อ|IP>",
+               "zh": "<昵称|IP>"
+            },
+            "<target>": {
+               "en": "<target>",
+               "ru": "<цель>",
+               "fr": "<cible>",
+               "es": "<objetivo>",
+               "vi": "<mục_tiêu>",
+               "ti": "<เป้าหมาย>",
+               "zh": "<目标>"
+            },
+            "<itemId|name>": {
+               "en": "<itemId|name>",
+               "ru": "<ID|название>",
+               "fr": "<ID|nom>",
+               "es": "<ID|nombre>",
+               "vi": "<ID|tên>",
+               "ti": "<ID|ชื่อ>",
+               "zh": "<物品ID|名称>"
+            },
+            "<itemId>": {
+               "en": "<itemId>",
+               "ru": "<ID_предмета>",
+               "fr": "<ID_objet>",
+               "es": "<ID_objeto>",
+               "vi": "<ID_vật_phẩm>",
+               "ti": "<ID_ไอเทม>",
+               "zh": "<物品ID>"
+            },
+            "[itemId]": {
+               "en": "[itemId]",
+               "ru": "[ID_предмета]",
+               "fr": "[ID_objet]",
+               "es": "[ID_objeto]",
+               "vi": "[ID_vật_phẩm]",
+               "ti": "[ID_ไอเทม]",
+               "zh": "[物品ID]"
+            },
+            "[count]": {
+               "en": "[count]",
+               "ru": "[количество]",
+               "fr": "[quantité]",
+               "es": "[cantidad]",
+               "vi": "[số_lượng]",
+               "ti": "[จำนวน]",
+               "zh": "[数量]"
+            },
+            "<amount>": {
+               "en": "<amount>",
+               "ru": "<количество>",
+               "fr": "<quantité>",
+               "es": "<cantidad>",
+               "vi": "<số_lượng>",
+               "ti": "<จำนวน>",
+               "zh": "<数量>"
+            },
+            "<xp>": {
+               "en": "<xp>",
+               "ru": "<опыт>",
+               "fr": "<expérience>",
+               "es": "<experiencia>",
+               "vi": "<kinh_nghiệm>",
+               "ti": "<ประสบการณ์>",
+               "zh": "<经验>"
+            },
+            "<level|+N|-N>": {
+               "en": "<level|+N|-N>",
+               "ru": "<уровень|+N|-N>",
+               "fr": "<niveau|+N|-N>",
+               "es": "<nivel|+N|-N>",
+               "vi": "<cấp|+N|-N>",
+               "ti": "<เลเวล|+N|-N>",
+               "zh": "<等级|+N|-N>"
+            },
+            "[reason]": {
+               "en": "[reason]",
+               "ru": "[причина]",
+               "fr": "[raison]",
+               "es": "[motivo]",
+               "vi": "[lý_do]",
+               "ti": "[เหตุผล]",
+               "zh": "[原因]"
+            },
+            "<message>": {
+               "en": "<message>",
+               "ru": "<сообщение>",
+               "fr": "<message>",
+               "es": "<mensaje>",
+               "vi": "<tin_nhắn>",
+               "ti": "<ข้อความ>",
+               "zh": "<消息>"
+            },
+            "[page]": {
+               "en": "[page]",
+               "ru": "[страница]",
+               "fr": "[page]",
+               "es": "[página]",
+               "vi": "[trang]",
+               "ti": "[หน้า]",
+               "zh": "[页码]"
+            },
+            "<slot 1..45>": {
+               "en": "<slot 1..45>",
+               "ru": "<слот 1..45>",
+               "fr": "<case 1..45>",
+               "es": "<casilla 1..45>",
+               "vi": "<ô 1..45>",
+               "ti": "<ช่อง 1..45>",
+               "zh": "<栏位 1..45>"
+            },
+            "(HOST)": {
+               "en": "(HOST)",
+               "ru": "(ХОСТ)",
+               "fr": "(HÔTE)",
+               "es": "(ANFITRIÓN)",
+               "vi": "(CHỦ PHÒNG)",
+               "ti": "(เจ้าของห้อง)",
+               "zh": "（房主）"
+            },
+            "(HOST, lobby, trusted copy)": {
+               "en": "(HOST, lobby, trusted copy)",
+               "ru": "(ХОСТ, лобби, доверенный персонаж)",
+               "fr": "(HÔTE, salon, personnage fiable)",
+               "es": "(ANFITRIÓN, sala, personaje de confianza)",
+               "vi": "(CHỦ PHÒNG, phòng chờ, nhân vật tin cậy)",
+               "ti": "(เจ้าของห้อง, ล็อบบี้, ตัวละครที่เชื่อถือได้)",
+               "zh": "（房主，大厅，可信角色）"
+            },
+            " — HOST": {
+               "en": " — HOST",
+               "ru": " — ХОСТ",
+               "fr": " — HÔTE",
+               "es": " — ANFITRIÓN",
+               "vi": " — CHỦ PHÒNG",
+               "ti": " — เจ้าของห้อง",
+               "zh": "——房主"
+            },
+            "PROTOCOL VERSION MISMATCH": {
+               "en": "Use the same updated game build.",
+               "ru": "Установите одинаковую обновлённую сборку игры.",
+               "fr": "Installez la même version actualisée du jeu.",
+               "es": "Instala la misma versión actualizada del juego.",
+               "vi": "Hãy cài cùng bản cập nhật trò chơi.",
+               "ti": "โปรดใช้เกมรุ่นอัปเดตเดียวกัน",
+               "zh": "请使用相同的最新游戏版本。"
+            },
+            "GAME VERSION MISMATCH": {
+               "en": "Use the same updated game build.",
+               "ru": "Установите одинаковую обновлённую сборку игры.",
+               "fr": "Installez la même version actualisée du jeu.",
+               "es": "Instala la misma versión actualizada del juego.",
+               "vi": "Hãy cài cùng bản cập nhật trò chơi.",
+               "ti": "โปรดใช้เกมรุ่นอัปเดตเดียวกัน",
+               "zh": "请使用相同的最新游戏版本。"
+            },
+            "MULTIPLAYER VERSION MISMATCH": {
+               "en": "Use the same updated game build.",
+               "ru": "Установите одинаковую обновлённую сборку игры.",
+               "fr": "Installez la même version actualisée du jeu.",
+               "es": "Instala la misma versión actualizada del juego.",
+               "vi": "Hãy cài cùng bản cập nhật trò chơi.",
+               "ti": "โปรดใช้เกมรุ่นอัปเดตเดียวกัน",
+               "zh": "请使用相同的最新游戏版本。"
+            },
+            "LOBBY FULL OR DUPLICATE HELLO": {
+               "en": "The lobby is full or the connection is already registered.",
+               "ru": "Лобби заполнено или подключение уже зарегистрировано.",
+               "fr": "Le salon est plein ou la connexion est déjà enregistrée.",
+               "es": "La sala está llena o la conexión ya está registrada.",
+               "vi": "Phòng đã đầy hoặc kết nối đã được đăng ký.",
+               "ti": "ล็อบบี้เต็มหรือการเชื่อมต่อถูกลงทะเบียนแล้ว",
+               "zh": "大厅已满或连接已注册。"
+            },
+            "GAME ALREADY STARTED": {
+               "en": "The world has already started.",
+               "ru": "Мир уже запущен.",
+               "fr": "Le monde a déjà démarré.",
+               "es": "El mundo ya se ha iniciado.",
+               "vi": "Thế giới đã bắt đầu.",
+               "ti": "โลกเริ่มแล้ว",
+               "zh": "世界已启动。"
+            },
+            "NICKNAME ALREADY IN USE": {
+               "en": "This nickname is already in use.",
+               "ru": "Этот ник уже занят.",
+               "fr": "Ce pseudo est déjà utilisé.",
+               "es": "Este nombre ya está en uso.",
+               "vi": "Tên này đã được sử dụng.",
+               "ti": "ชื่อนี้ถูกใช้แล้ว",
+               "zh": "此昵称已被使用。"
+            },
+            "RESTART LOBBY TO ACCEPT MORE PLAYERS": {
+               "en": "Restart the lobby to accept more connections.",
+               "ru": "Перезапустите лобби для новых подключений.",
+               "fr": "Relancez le salon pour accepter de nouvelles connexions.",
+               "es": "Reinicia la sala para aceptar más conexiones.",
+               "vi": "Khởi động lại phòng để nhận kết nối mới.",
+               "ti": "เริ่มล็อบบี้ใหม่เพื่อรับการเชื่อมต่อเพิ่มเติม",
+               "zh": "请重启大厅以接受更多连接。"
+            },
+            "CONNECTION_TIMEOUT": {
+               "en": "Connection timed out.",
+               "ru": "Время ожидания подключения истекло.",
+               "fr": "Délai de connexion dépassé.",
+               "es": "Se agotó el tiempo de conexión.",
+               "vi": "Kết nối đã hết thời gian chờ.",
+               "ti": "หมดเวลาการเชื่อมต่อ",
+               "zh": "连接超时。"
+            },
+            "CONNECTION TIMEOUT": {
+               "en": "Connection timed out.",
+               "ru": "Время ожидания подключения истекло.",
+               "fr": "Délai de connexion dépassé.",
+               "es": "Se agotó el tiempo de conexión.",
+               "vi": "Kết nối đã hết thời gian chờ.",
+               "ti": "หมดเวลาการเชื่อมต่อ",
+               "zh": "连接超时。"
+            },
+            "RATE_LIMIT": {
+               "en": "Network limit exceeded; connection closed.",
+               "ru": "Превышен сетевой лимит, подключение закрыто.",
+               "fr": "Limite réseau dépassée ; connexion fermée.",
+               "es": "Límite de red superado; conexión cerrada.",
+               "vi": "Vượt giới hạn mạng; đã đóng kết nối.",
+               "ti": "เกินขีดจำกัดเครือข่าย ปิดการเชื่อมต่อแล้ว",
+               "zh": "超出网络限制，连接已关闭。"
+            },
+            "BUFFER_LIMIT": {
+               "en": "Network limit exceeded; connection closed.",
+               "ru": "Превышен сетевой лимит, подключение закрыто.",
+               "fr": "Limite réseau dépassée ; connexion fermée.",
+               "es": "Límite de red superado; conexión cerrada.",
+               "vi": "Vượt giới hạn mạng; đã đóng kết nối.",
+               "ti": "เกินขีดจำกัดเครือข่าย ปิดการเชื่อมต่อแล้ว",
+               "zh": "超出网络限制，连接已关闭。"
+            },
+            "SLOW_RECEIVER": {
+               "en": "Network limit exceeded; connection closed.",
+               "ru": "Превышен сетевой лимит, подключение закрыто.",
+               "fr": "Limite réseau dépassée ; connexion fermée.",
+               "es": "Límite de red superado; conexión cerrada.",
+               "vi": "Vượt giới hạn mạng; đã đóng kết nối.",
+               "ti": "เกินขีดจำกัดเครือข่าย ปิดการเชื่อมต่อแล้ว",
+               "zh": "超出网络限制，连接已关闭。"
+            },
+            "MALFORMED HELLO": {
+               "en": "Invalid network data; connection closed.",
+               "ru": "Некорректные сетевые данные, подключение закрыто.",
+               "fr": "Données réseau invalides ; connexion fermée.",
+               "es": "Datos de red no válidos; conexión cerrada.",
+               "vi": "Dữ liệu mạng không hợp lệ; đã đóng kết nối.",
+               "ti": "ข้อมูลเครือข่ายไม่ถูกต้อง ปิดการเชื่อมต่อแล้ว",
+               "zh": "网络数据无效，连接已关闭。"
+            },
+            "INVALID_PACKET": {
+               "en": "Invalid network data; connection closed.",
+               "ru": "Некорректные сетевые данные, подключение закрыто.",
+               "fr": "Données réseau invalides ; connexion fermée.",
+               "es": "Datos de red no válidos; conexión cerrada.",
+               "vi": "Dữ liệu mạng không hợp lệ; đã đóng kết nối.",
+               "ti": "ข้อมูลเครือข่ายไม่ถูกต้อง ปิดการเชื่อมต่อแล้ว",
+               "zh": "网络数据无效，连接已关闭。"
+            },
+            "INVALID_SEQUENCE": {
+               "en": "Invalid network data; connection closed.",
+               "ru": "Некорректные сетевые данные, подключение закрыто.",
+               "fr": "Données réseau invalides ; connexion fermée.",
+               "es": "Datos de red no válidos; conexión cerrada.",
+               "vi": "Dữ liệu mạng không hợp lệ; đã đóng kết nối.",
+               "ti": "ข้อมูลเครือข่ายไม่ถูกต้อง ปิดการเชื่อมต่อแล้ว",
+               "zh": "网络数据无效，连接已关闭。"
+            },
+            "INVALID_HEADER": {
+               "en": "Invalid network data; connection closed.",
+               "ru": "Некорректные сетевые данные, подключение закрыто.",
+               "fr": "Données réseau invalides ; connexion fermée.",
+               "es": "Datos de red no válidos; conexión cerrada.",
+               "vi": "Dữ liệu mạng không hợp lệ; đã đóng kết nối.",
+               "ti": "ข้อมูลเครือข่ายไม่ถูกต้อง ปิดการเชื่อมต่อแล้ว",
+               "zh": "网络数据无效，连接已关闭。"
+            },
+            "INVALID_MAGIC": {
+               "en": "Invalid network data; connection closed.",
+               "ru": "Некорректные сетевые данные, подключение закрыто.",
+               "fr": "Données réseau invalides ; connexion fermée.",
+               "es": "Datos de red no válidos; conexión cerrada.",
+               "vi": "Dữ liệu mạng không hợp lệ; đã đóng kết nối.",
+               "ti": "ข้อมูลเครือข่ายไม่ถูกต้อง ปิดการเชื่อมต่อแล้ว",
+               "zh": "网络数据无效，连接已关闭。"
+            },
+            "HELLO_REQUIRED": {
+               "en": "Invalid network data; connection closed.",
+               "ru": "Некорректные сетевые данные, подключение закрыто.",
+               "fr": "Données réseau invalides ; connexion fermée.",
+               "es": "Datos de red no válidos; conexión cerrada.",
+               "vi": "Dữ liệu mạng không hợp lệ; đã đóng kết nối.",
+               "ti": "ข้อมูลเครือข่ายไม่ถูกต้อง ปิดการเชื่อมต่อแล้ว",
+               "zh": "网络数据无效，连接已关闭。"
+            },
+            "DUPLICATE_HELLO": {
+               "en": "Invalid network data; connection closed.",
+               "ru": "Некорректные сетевые данные, подключение закрыто.",
+               "fr": "Données réseau invalides ; connexion fermée.",
+               "es": "Datos de red no válidos; conexión cerrada.",
+               "vi": "Dữ liệu mạng không hợp lệ; đã đóng kết nối.",
+               "ti": "ข้อมูลเครือข่ายไม่ถูกต้อง ปิดการเชื่อมต่อแล้ว",
+               "zh": "网络数据无效，连接已关闭。"
+            },
+            "WELCOME_REQUIRED": {
+               "en": "Invalid network data; connection closed.",
+               "ru": "Некорректные сетевые данные, подключение закрыто.",
+               "fr": "Données réseau invalides ; connexion fermée.",
+               "es": "Datos de red no válidos; conexión cerrada.",
+               "vi": "Dữ liệu mạng không hợp lệ; đã đóng kết nối.",
+               "ti": "ข้อมูลเครือข่ายไม่ถูกต้อง ปิดการเชื่อมต่อแล้ว",
+               "zh": "网络数据无效，连接已关闭。"
+            },
+            "SEND_FAILED": {
+               "en": "Network connection failed.",
+               "ru": "Ошибка сетевого подключения.",
+               "fr": "Échec de la connexion réseau.",
+               "es": "Error de conexión de red.",
+               "vi": "Kết nối mạng thất bại.",
+               "ti": "การเชื่อมต่อเครือข่ายล้มเหลว",
+               "zh": "网络连接失败。"
+            },
+            "SOCKET_ERROR": {
+               "en": "Network connection failed.",
+               "ru": "Ошибка сетевого подключения.",
+               "fr": "Échec de la connexion réseau.",
+               "es": "Error de conexión de red.",
+               "vi": "Kết nối mạng thất bại.",
+               "ti": "การเชื่อมต่อเครือข่ายล้มเหลว",
+               "zh": "网络连接失败。"
+            },
+            "SOCKET_SECURITY_ERROR": {
+               "en": "Network connection failed.",
+               "ru": "Ошибка сетевого подключения.",
+               "fr": "Échec de la connexion réseau.",
+               "es": "Error de conexión de red.",
+               "vi": "Kết nối mạng thất bại.",
+               "ti": "การเชื่อมต่อเครือข่ายล้มเหลว",
+               "zh": "网络连接失败。"
+            },
+            "SYNCING WORLD...": {
+               "en": "Synchronizing world...",
+               "ru": "Синхронизация мира...",
+               "fr": "Synchronisation du monde...",
+               "es": "Sincronizando mundo...",
+               "vi": "Đang đồng bộ thế giới...",
+               "ti": "กำลังซิงค์โลก...",
+               "zh": "正在同步世界…"
+            },
+            "RECEIVING WORLD...": {
+               "en": "Synchronizing world...",
+               "ru": "Синхронизация мира...",
+               "fr": "Synchronisation du monde...",
+               "es": "Sincronizando mundo...",
+               "vi": "Đang đồng bộ thế giới...",
+               "ti": "กำลังซิงค์โลก...",
+               "zh": "正在同步世界…"
+            },
+            "<itemId|air>": {
+               "en": "<itemId|air>",
+               "ru": "<ID_предмета|air>",
+               "fr": "<ID_objet|air>",
+               "es": "<ID_objeto|air>",
+               "vi": "<ID_vật_phẩm|air>",
+               "ti": "<ID_ไอเทม|air>",
+               "zh": "<物品ID|air>"
             }
          };
+         // END GENERATED LOCALIZATION
       }
 
-      public static function loc(key:String) : String
+      public static var languageOverride:String = null;
+
+      public static function get language() : String
+      {
+         if(languageOverride != null && ["en","ru","fr","es","vi","ti","zh"].indexOf(languageOverride) >= 0) return languageOverride;
+         return Context.app != null && Context.app._choosedLanguage != null ? Context.app._choosedLanguage : "en";
+      }
+
+      public static function loc(key:String, args:Array = null) : String
       {
          initLoc();
-         var lang:String = "en";
-         if(Context.app != null && Context.app._choosedLanguage != null)
-         {
-            lang = Context.app._choosedLanguage;
-         }
+         var lang:String = language;
          var row:Object = _LOC[key];
          if(row != null)
          {
             if(row[lang] != undefined && row[lang] != null)
             {
-               return String(row[lang]);
+               return formatText(String(row[lang]),args);
             }
             if(row["en"] != undefined && row["en"] != null)
             {
-               return String(row["en"]);
+               return formatText(String(row["en"]),args);
             }
          }
-         return key;
+         return formatText(key,args);
+      }
+
+      private static function formatText(text:String, args:Array) : String
+      {
+         if(args != null)
+            for(var i:int = 0; i < args.length; i++) text = text.split("{" + i + "}").join(String(args[i]));
+         return text;
+      }
+
+      public static function commandHint(text:String) : String
+      {
+         initLoc();
+         for each(var key:String in ["<player>","[player]","<id|nick>","[id|nick]","<nick|ip>","<target>","<itemId|name>","<itemId|air>","<itemId>","[itemId]","[count]","<amount>","<xp>","<level|+N|-N>","[reason]","<message>","[page]","<slot 1..45>","(HOST, lobby, trusted copy)","(HOST)"," — HOST"])
+            text = text.split(key).join(loc(key));
+         return text;
+      }
+
+      public static function worldName(name:String) : String
+      {
+         var match:Object = /^(?:WORLD|МИР)\s+(\d+)$/i.exec(name);
+         return match == null ? name : loc("World {0}",[match[1]]);
+      }
+
+      public static function statusText(text:String) : String
+      {
+         var match:Object = /^PLAYER (\d+) (CONNECTED|LEFT)$/.exec(text);
+         if(match != null) return loc("PLAYER {0} " + match[2],[match[1]]);
+         for each(var prefix:String in ["SERVER RUNNING :","SERVER ERROR: ","CONNECTION FAILED: ","CONNECTED AS PLAYER ","NETWORK ERROR: ","ENTITY SPAWN ERROR: ","PROJECTILE SPAWN ERROR: "])
+         {
+            if(text.indexOf(prefix) == 0) return loc(prefix + "{0}",[loc(text.substr(prefix.length))]);
+         }
+         for each(prefix in ["KICKED BY HOST","BANNED BY HOST"])
+            if(text.indexOf(prefix) == 0) return loc(prefix) + text.substr(prefix.length);
+         return loc(text);
       }
 
       private static function getCompactBackground() : BitmapData
@@ -809,6 +2765,12 @@ package orion.ui.lobby
             bmpBodyM.copyPixels(src,new Rectangle(capX,capTop,srcMidW,srcBodyH),new Point(0,0));
             _connectBackground.draw(bmpBodyM,mBodyM,null,null,new Rectangle(capX,capTop,midW,bodyH),true);
             bmpBodyM.dispose();
+            var actionFooter:Sprite = new Sprite();
+            actionFooter.graphics.lineStyle(1,3382429,0.95,true);
+            actionFooter.graphics.beginFill(408381,0.96);
+            actionFooter.graphics.drawRoundRect(8,targetH - CONNECT_ACTION_SHELF + 4,targetW - 16,CONNECT_ACTION_SHELF - 8,12,12);
+            actionFooter.graphics.endFill();
+            _connectBackground.draw(actionFooter);
          }
          return _connectBackground;
       }
@@ -1036,13 +2998,13 @@ package orion.ui.lobby
          this._connectButton.setSize(190,49);
          this._connectCancelButton = this.makeButton(218,168);
          this._connectCancelButton.setSize(190,49);
-         this._connectCancelButton.setText(Context.app._choosedLanguage == "ru" ? "НАЗАД" : "BACK");
+         this._connectCancelButton.setText(loc("BACK"));
          this._connectCancelButton.visible = false;
          this._connectCloseButton = new ButtonUI(this._panel,262,4).setImage(Images.BUTTON_GAME_INVENTORY_EXIT).setSize(25,25) as ButtonUI;
          this._connectCloseButton.visible = false;
          this._startWorldButton = this.makeButton(18,260);
          this._startWorldButton.setSize(190,49);
-         this._inviteFriendButton = new ButtonUI(this._panel,218,260).setText(Context.app._choosedLanguage == "ru" ? "ПРИГЛАСИТЬ" : "INVITE").setTextFont(Fonts.ZANTROKE,15,16777215).setTextFilters(UIStyle.BLACK_STROKE_FILTER).setImage(Images.BUTTON_SET_AVATAR).setMargin(0,2).setSize(190,49) as ButtonUI;
+         this._inviteFriendButton = new ButtonUI(this._panel,218,260).setText(loc("INVITE")).setTextFont(Fonts.ZANTROKE,15,16777215).setTextFilters(UIStyle.BLACK_STROKE_FILTER).setImage(Images.BUTTON_SET_AVATAR).setMargin(0,2).setSize(190,49) as ButtonUI;
          this._inviteFriendButton.visible = false;
          this._stopHostButton = this.makeButton(118,314);
          this._stopHostButton.setSize(190,49);
@@ -1084,12 +3046,12 @@ package orion.ui.lobby
             if(rIdx > 0)
             {
                var rKick:ButtonUI = new ButtonUI(rSlot,268,1).setTextFont(Fonts.ZANTROKE,11,16777215).setTextFilters(UIStyle.BLACK_STROKE_FILTER).setImage(getKickButtonImage()).setMargin(0,1).setSize(54,23) as ButtonUI;
-               rKick.text = Context.app._choosedLanguage == "ru" ? "КИК" : "KICK";
+               rKick.text = loc("KICK");
                rKick.addEventListener(MouseEvent.CLICK,this.onRosterKickClick);
                rKick.visible = false;
                this._rosterKickButtons[rIdx] = rKick;
                var rBan:ButtonUI = new ButtonUI(rSlot,326,1).setTextFont(Fonts.ZANTROKE,11,16777215).setTextFilters(UIStyle.BLACK_STROKE_FILTER).setImage(getKickButtonImage()).setMargin(0,1).setSize(54,23) as ButtonUI;
-               rBan.text = Context.app._choosedLanguage == "ru" ? "БАН" : "BAN";
+               rBan.text = loc("BAN");
                rBan.addEventListener(MouseEvent.CLICK,this.onRosterBanClick);
                rBan.visible = false;
                this._rosterBanButtons[rIdx] = rBan;
@@ -1362,9 +3324,24 @@ package orion.ui.lobby
 
       public function updateLanguage() : void
       {
+         // Existing controls must follow the newly selected embedded font too.
+         for each(var localizedButton:ButtonUI in [this._hostButton,this._joinMenuButton,this._connectButton,this._connectCancelButton,this._startWorldButton,this._stopHostButton,this._disconnectButton,this._inviteFriendButton])
+         {
+            if(localizedButton != null) localizedButton.setTextFont(Fonts.ZANTROKE,15,16777215);
+         }
+         if(this._createWorldButton != null) this._createWorldButton.setTextFont(Fonts.ZANTROKE,14,16777215);
+         if(this._worldCaption != null) this._worldCaption.setFont(Fonts.ZANTROKE,18,16777215);
+         if(this._chatCaption != null) this._chatCaption.setFont(Fonts.ZANTROKE,24,16777215);
+         if(this._clientSubtitle != null) this._clientSubtitle.setFont(Fonts.ZANTROKE,12,16766240);
+         if(this._worldButtons != null)
+         {
+            for each(localizedButton in this._worldButtons)
+               if(localizedButton != null) localizedButton.setTextSystemFont("Segoe UI",14,16777215);
+         }
          if(this._caption != null)
          {
-            this._caption.text = loc("title_multiplayer");
+            this._caption.setFont(Fonts.ZANTROKE,22,16777215);
+            this._caption.text = this._state == STATE_CONNECT_MENU ? (loc("JOIN LOBBY")) : loc("title_multiplayer");
          }
          if(this._hostButton != null)
          {
@@ -1515,7 +3492,7 @@ package orion.ui.lobby
          {
             this._caption.setSize(PW,26);
             this._caption.y = 4;
-            this._caption.text = Context.app._choosedLanguage == "ru" ? "СЕТЕВАЯ" : "MULTIPLAYER";
+            this._caption.text = loc("MULTIPLAYER");
             this._caption.visible = true;
          }
          if(this._connectCloseButton != null)
@@ -1544,13 +3521,15 @@ package orion.ui.lobby
          this._state = STATE_CONNECT_MENU;
          var cw:int = PW;
          var ch:int = 224;
-         this._panel.setImage(getHostBackground(ch,70));
+         var actionY:int = ch - CONNECT_ACTION_SHELF + int((CONNECT_ACTION_SHELF - CONNECT_ACTION_HEIGHT) * 0.5);
+         var actionLeftX:int = int((cw - CONNECT_ACTION_WIDTH * 2 - CONNECT_ACTION_GAP) * 0.5);
+         this._panel.setImage(getConnectBackground(cw,ch));
          this._panel.setSize(cw,ch);
          if(this._caption != null)
          {
             this._caption.setSize(cw,26);
             this._caption.y = 4;
-            this._caption.text = Context.app._choosedLanguage == "ru" ? "ПРИСОЕДИНИТЬСЯ К ЛОББИ" : "JOIN LOBBY";
+            this._caption.text = loc("JOIN LOBBY");
          }
          if(this._connectCloseButton != null)
          {
@@ -1572,9 +3551,9 @@ package orion.ui.lobby
          this._portBox.x = 95;
          this._portBox.y = 92;
          this._portBox.setSize(120,32);
-         this._connectButton.x = 15;
-         this._connectButton.y = 156;
-         this._connectButton.setSize(190,49);
+         this._connectButton.x = actionLeftX;
+         this._connectButton.y = actionY;
+         this._connectButton.setSize(CONNECT_ACTION_WIDTH,CONNECT_ACTION_HEIGHT);
          this._connectButton.visible = this._connectButton.active = true;
          this.updatePosition();
          this._inviteFriendButton.visible = false;
@@ -1597,9 +3576,9 @@ package orion.ui.lobby
             this._portBox.text = "27015";
          }
          this.setAllGroupsVisible(false,true,false,false);
-         this._connectCancelButton.x = 221;
-         this._connectCancelButton.y = 156;
-         this._connectCancelButton.setSize(190,49);
+         this._connectCancelButton.x = actionLeftX + CONNECT_ACTION_WIDTH + CONNECT_ACTION_GAP;
+         this._connectCancelButton.y = actionY;
+         this._connectCancelButton.setSize(CONNECT_ACTION_WIDTH,CONNECT_ACTION_HEIGHT);
          this._connectCancelButton.text = loc("btn_cancel");
          if(this._connectCloseButton != null)
          {
@@ -1646,7 +3625,7 @@ package orion.ui.lobby
             this._friendsPanel.visible = false;
          }
          this._ipValue.text = "IP: " + ipText;
-         this._status.text = ru ? "ОЖИДАНИЕ ИГРОКОВ" : "WAITING FOR PLAYERS";
+         this._status.text = loc("WAITING FOR PLAYERS");
          this.setAllGroupsVisible(false,false,true,false);
          this.refreshWorldList();
          this.refreshRoster();
@@ -1716,7 +3695,7 @@ package orion.ui.lobby
          this._ipValue.x = 0;
          this._ipValue.y = 72;
          this._ipValue.setSize(PW,18);
-         this._ipValue.text = (ru ? "СЕРВЕР: " : "SERVER: ") + srvHost + ":" + srvPort;
+         this._ipValue.text = (loc("SERVER: ")) + srvHost + ":" + srvPort;
          this._players.x = 0;
          this._players.y = 90;
          this._players.setSize(PW,18);
@@ -1845,7 +3824,7 @@ package orion.ui.lobby
                   roleText += " [OP]";
                }
                lbl.text = i + 1 + ". " + pName + roleText;
-               lbl.setFont(Fonts.ZANTROKE,13,pIsHost ? 16766240 : (pIsMe ? 8119435 : 16777215));
+               lbl.setSystemFont("Segoe UI",13,pIsHost ? 16766240 : (pIsMe ? 8119435 : 16777215));
                if(kickBtn != null)
                {
                   if(isHost && !pIsHost && !pIsMe)
@@ -1879,7 +3858,7 @@ package orion.ui.lobby
             else
             {
                lbl.text = i + 1 + ". " + loc("roster_empty");
-               lbl.setFont(Fonts.ZANTROKE,12,7315624);
+               lbl.setSystemFont("Segoe UI",12,7315624);
                if(kickBtn != null)
                {
                   kickBtn.visible = false;
@@ -2470,7 +4449,11 @@ package orion.ui.lobby
 
       private function onIncomingChat(msg:String) : void
       {
-         this._chatText.appendText(msg + "\n");
+         msg = msg.substr(0,512);
+         var history:Array = this._chatText.text.split("\n");
+         history.push(msg);
+         while(history.length > 100) history.shift();
+         this._chatText.text = history.join("\n");
          this._chatText.scrollV = this._chatText.maxScrollV;
       }
 
@@ -2547,7 +4530,7 @@ package orion.ui.lobby
          if(Context.multiplayer != null && Context.multiplayer.active)
          {
             var nick:String = this.getSavedNickname();
-            var selfPrefix:String = Context.app._choosedLanguage == "ru" ? "Вы" : "You";
+            var selfPrefix:String = loc("You");
             if(Context.multiplayer.sendChat(msg))
             {
                this.onIncomingChat(selfPrefix + " (" + nick + "): " + msg);
@@ -2612,7 +4595,7 @@ package orion.ui.lobby
 
       private function updateLocalPlayerLabel() : void
       {
-         var prefix:String = Context.app._choosedLanguage == "ru" ? "ВЫ" : "YOU";
+         var prefix:String = loc("YOU");
          this._localPlayerLabel.text = prefix + " (" + this.getSavedNickname() + ")";
       }
 
@@ -2683,7 +4666,7 @@ package orion.ui.lobby
          }
          ru = Context.app._choosedLanguage == "ru";
          typeLabel = isLanCopy ? " (LAN)" : (Context.multiplayer != null && Context.multiplayer.getLocalIPv4() != Context.multiplayer.getLanIPv4() ? " (VPN)" : "");
-         this._status.text = (ru ? "СКОПИРОВАН IP" : "COPIED IP") + typeLabel + ": " + ipToCopy;
+         this._status.text = (loc("COPIED IP")) + typeLabel + ": " + ipToCopy;
       }
 
       private function onConnectClick(e:MouseEvent) : void
@@ -2711,7 +4694,7 @@ package orion.ui.lobby
          }
          if(ip == null || ip.length < 3)
          {
-            this._status.text = Context.app._choosedLanguage == "ru" ? "ВВЕДИТЕ IP" : "ENTER IP";
+            this._status.text = loc("ENTER IP");
             return;
          }
          if(isNaN(port) || port <= 0 || port > 65535)
@@ -2719,7 +4702,7 @@ package orion.ui.lobby
             port = 27015;
          }
          this._connectButton.active = false;
-         this._status.text = Context.app._choosedLanguage == "ru" ? "ПОДКЛЮЧЕНИЕ..." : "CONNECTING...";
+         this._status.text = loc("CONNECTING...");
          Context.app.prepareActiveProfile();
          Context.multiplayer.connect(ip,port);
       }
@@ -2730,7 +4713,7 @@ package orion.ui.lobby
          var _loc2_:Object = Context.app.createMultiplayerWorld(this._worldNameBox.text);
          if(_loc2_ == null)
          {
-            this._status.text = Context.app._choosedLanguage == "ru" ? "МАКСИМУМ 5 МИРОВ" : "MAXIMUM 5 WORLDS";
+            this._status.text = loc("MAXIMUM 5 WORLDS");
             return;
          }
          this._worldNameBox.text = "";
@@ -2769,7 +4752,7 @@ package orion.ui.lobby
                _loc6_.visible = true;
                _loc6_.active = true;
                _loc6_.tag = String(_loc4_.id);
-               _loc6_.text = (isSel ? "> " : "  ") + (_loc5_ + 1) + ": " + String(_loc4_.name).toUpperCase();
+               _loc6_.text = (isSel ? "> " : "  ") + (_loc5_ + 1) + ": " + worldName(String(_loc4_.name));
                _loc6_.x = 43;
                _loc6_.y = 224 + _loc5_ * 42;
                _loc6_.setSize(340,38);
@@ -2813,7 +4796,7 @@ package orion.ui.lobby
       {
          playSound(Sounds.BUTTON_CLICK);
          this._startWorldButton.active = false;
-         this._status.text = Context.app._choosedLanguage == "ru" ? "ЗАПУСК..." : "STARTING...";
+         this._status.text = loc("STARTING...");
          Context.app.startMultiplayerHostGame();
       }
 
@@ -2831,11 +4814,11 @@ package orion.ui.lobby
       {
          if(this._state == STATE_HOST_LOBBY)
          {
-            this._status.text = s;
+            this._status.text = statusText(s);
          }
          else if(this._state == STATE_CONNECT_MENU || this._state == STATE_CLIENT_LOBBY)
          {
-            this._status.text = s;
+            this._status.text = statusText(s);
             if(s.indexOf("CONNECTED AS PLAYER ") == 0 || s == "SYNCING WORLD..." || s == "RECEIVING WORLD...")
             {
                this.showClient();

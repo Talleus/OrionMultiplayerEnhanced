@@ -33,8 +33,9 @@ def main():
         "base": {"file_sha256": sha256(original_file), "expanded_sha256": sha256(original), "expanded_size": len(original)},
         "target": {"file_sha256": sha256(packed), "expanded_sha256": sha256(modified), "expanded_size": len(modified)},
         "patch": {"format": "bsdiff4-uncompressed-swf", "sha256": sha256(patch), "size": len(patch)},
-        "network": {"protocol_version": 4, "wire_mod_version": "0.4.5", "default_tcp_port": 27015},
+        "network": {"protocol_version": 5, "wire_mod_version": "1.0", "default_tcp_port": 27015},
         "original_game_bundled": False,
+        "purpose": "Developer reconstruction delta; standalone setup embeds a separately verified complete game bundle",
     }
     (args.output / "orion.patch").write_bytes(patch)
     (args.output / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")

@@ -3,6 +3,7 @@ Orion Sandbox Enhanced - Multiplayer Test Bot
 Interactive test client for PvP, chat, typing indicator, and commands.
 """
 
+import json
 import socket
 import struct
 import sys
@@ -10,9 +11,11 @@ import threading
 import time
 
 MAGIC = 1330793808  # MultiplayerProtocol.MAGIC
-PROTOCOL_VERSION = 4
+PROTOCOL_VERSION = 5
 GAME_VERSION = "1.31"
-MOD_VERSION = "0.4.5"
+MOD_VERSION = "1.0"
+MAX_PAYLOAD = 32 * 1024 * 1024
+HEADER_SIZE = 24
 
 # Packet types
 PKT_HELLO = 1
@@ -39,21 +42,12 @@ PKT_ADMIN_TELEPORT = 111
 PKT_COMMAND_RESULT = 112
 
 
-def encode_amf3_str(s: str) -> bytes:
-  utf = s.encode("utf-8")
-  l = len(utf)
-  return bytes([(l << 1) | 1]) + utf
-
-
 def encode_profile(nick: str) -> bytes:
-  # AMF3 dynamic anonymous object with {"name": nick}
-  b = bytearray([0x0A, 0x0B, 0x01])
-  b.extend(encode_amf3_str("name"))
-  b.append(0x06)  # string
-  b.extend(encode_amf3_str(nick))
-  b.append(0x01)  # end of dynamic properties
-  return bytes(b)
-
+  profile = {
+      "name": nick[:32], "gender": True, "hair": 1, "head": 1,
+      "hair_color": 0, "level": 1, "experience": 0,
+  }
+  return write_utf(json.dumps(profile, separators=(",", ":")))
 
 def write_utf(s: str) -> bytes:
   utf = s.encode("utf-8")
@@ -88,6 +82,7 @@ class BotClient:
     self.pvp_enabled = False
     self.in_game = False
     self._send_lock = threading.Lock()
+    self._last_received_sequence = 0
 
   def send(self, pkt_type: int, payload: bytes = b""):
     with self._send_lock:
@@ -124,6 +119,8 @@ class BotClient:
         # Input mask, head angle, arm angle, selected inventory slot.
         input_payload = struct.pack(">iddi", 0, 0.0, 0.0, 0)
         self.send(PKT_PLAYER_INPUT, input_payload)
+      elif self.player_id:
+        self.send(PKT_PING, struct.pack(">i", int(time.monotonic() * 1000) & 0x7FFFFFFF))
 
   def _recv_loop(self):
     buf = bytearray()
@@ -134,21 +131,41 @@ class BotClient:
           print("\n[!] Connection closed by host.")
           self.running = False
           break
+        if len(buf) + len(chunk) > MAX_PAYLOAD + HEADER_SIZE:
+          print("\n[!] Receive buffer limit exceeded.")
+          self.running = False
+          break
         buf.extend(chunk)
 
-        while len(buf) >= 24:
+        while len(buf) >= HEADER_SIZE:
           magic, ver, ptype, plen, sender, seq = struct.unpack(
-              ">IIiiiI", buf[:24]
+              ">IIiiiI", buf[:HEADER_SIZE]
           )
+          if ver != PROTOCOL_VERSION:
+            print("[!] Protocol mismatch, disconnecting.")
+            self.running = False
+            return
+          if plen < 0 or plen > MAX_PAYLOAD:
+            print("[!] Invalid payload length, disconnecting.")
+            self.running = False
+            return
           if magic != MAGIC:
             print("[!] Bad magic, disconnecting.")
             self.running = False
             return
-          if len(buf) < 24 + plen:
+          if len(buf) < HEADER_SIZE + plen:
             break
 
-          payload = bytes(buf[24 : 24 + plen])
-          buf = buf[24 + plen :]
+          if seq == 0 or (seq <= self._last_received_sequence and not (
+              self._last_received_sequence > 0xF0000000 and seq < 0x0FFFFFFF
+          )):
+            print("[!] Invalid packet sequence, disconnecting.")
+            self.running = False
+            return
+          self._last_received_sequence = seq
+
+          payload = bytes(buf[HEADER_SIZE : HEADER_SIZE + plen])
+          buf = buf[HEADER_SIZE + plen :]
           self._handle_packet(ptype, sender, payload)
 
       except Exception as e:
@@ -244,7 +261,7 @@ class BotClient:
     if msg.startswith("/"):
       self.send(PKT_COMMAND_REQUEST, write_utf(msg))
       return
-    payload = write_utf(f"{self.nick}: {msg}")
+    payload = write_utf(msg[:400])
     self.send(PKT_CHAT, payload)
 
   def set_pvp(self, on: bool):
@@ -258,11 +275,11 @@ class BotClient:
     self.send(PKT_TYPING_STATE, payload)
     print(f"[*] Sent typing state: {is_typing}")
 
-  def send_attack(self, target_creature_id: int = 1, dmg: int = 20):
-    # REQUEST_ATTACK packet
-    payload = struct.pack(">ii", target_creature_id, dmg)
+  def send_attack(self, target_creature_id: int = 1):
+    # The host computes damage from the authoritative inventory.
+    payload = struct.pack(">i", target_creature_id)
     self.send(PKT_REQUEST_ATTACK, payload)
-    print(f"[*] Sent attack on ID {target_creature_id} with damage {dmg}")
+    print(f"[*] Requested attack on ID {target_creature_id}")
 
 
 def main():
@@ -304,7 +321,7 @@ def main():
       elif cmd.startswith("chat "):
         bot.send_chat(cmd[5:])
       elif cmd == "hit":
-        bot.send_attack(1, 20)
+        bot.send_attack(1)
       elif cmd == "help":
         print("Commands: pvp on, pvp off, type on, type off, chat <msg>, hit, quit")
       else:

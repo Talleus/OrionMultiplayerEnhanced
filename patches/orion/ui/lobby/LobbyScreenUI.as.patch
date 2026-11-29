@@ -82,7 +82,7 @@
           this.showHomePage();
        }
  
-@@ -227,10 +262,8 @@
+@@ -227,10 +262,9 @@
           this._homePage._mainScreen.button_start.gotoAndStop(this.getLanguageNumber(param1));
           this._homePage._mainScreen.button_character.gotoAndStop(this.getLanguageNumber(param1));
           this._homePage._mainScreen.button_moregames.gotoAndStop(this.getLanguageNumber(param1));
@@ -92,6 +92,7 @@
 -         this._playPage._popup.button_select_online.gotoAndStop(this.getLanguageNumber(param1));
 +         this._homePage.reinitLanguage();
 +         this._multiplayerPage.updateLanguage();
++         this._playPage.onShow(0);
        }
  
        private function getLanguageNumber(param1:String) : int

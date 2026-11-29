@@ -1,13 +1,15 @@
 package orion.multiplayer
 {
+   import flash.utils.ByteArray;
+
    public final class MultiplayerProtocol
    {
 
       public static const MAGIC:uint = 1330793808;
 
-      public static const PROTOCOL_VERSION:uint = 4;
+      public static const PROTOCOL_VERSION:uint = 5;
 
-      public static const MOD_VERSION:String = "0.4.5";
+      public static const MOD_VERSION:String = "1.0";
 
       public static const HEADER_SIZE:int = 24;
 
@@ -120,6 +122,115 @@ package orion.multiplayer
       public static const INPUT_RIGHT:int = 8;
 
       public static const INPUT_JUMP:int = 16;
+
+      public static function writeData(buffer:ByteArray, data:Object) : void
+      {
+         buffer.writeUTF(JSON.stringify(data));
+      }
+
+      public static function readData(buffer:ByteArray) : Object
+      {
+         var text:String = buffer.readUTF();
+         if(text.length > 16384) throw new Error("OBJECT_TOO_LARGE");
+         var depth:int = 0;
+         var nodes:int = 0;
+         var quoted:Boolean = false;
+         var escaped:Boolean = false;
+         for(var i:int = 0; i < text.length; i++)
+         {
+            var code:int = text.charCodeAt(i);
+            if(quoted)
+            {
+               if(escaped) escaped = false;
+               else if(code == 92) escaped = true;
+               else if(code == 34) quoted = false;
+            }
+            else if(code == 34) quoted = true;
+            else if(code == 91 || code == 123)
+            {
+               depth++;
+               nodes++;
+               if(depth > 12 || nodes > 512) throw new Error("OBJECT_COMPLEXITY");
+            }
+            else if(code == 93 || code == 125) depth--;
+         }
+         if(quoted || depth != 0) throw new Error("INVALID_OBJECT");
+         return JSON.parse(text);
+      }
+
+      public static const MAX_PLAYERS:int = 4;
+      public static const MAX_CONNECTIONS:int = 20;
+      public static const HELLO_TIMEOUT:int = 8000;
+      public static const CHAT_LENGTH:int = 400;
+
+      public static function validPayload(type:int, size:int, fromClient:Boolean) : Boolean
+      {
+         if(size < 0 || size > MAX_PAYLOAD) return false;
+         if(fromClient)
+         {
+            switch(type)
+            {
+               case HELLO: return size >= 6 && size <= 32768;
+               case WORLD_READY: return size == 0;
+               case PLAYER_INPUT: return size == 24;
+               case REQUEST_PLACE_BLOCK: return size == 16;
+               case REQUEST_BEGIN_DESTROY:
+               case REQUEST_PLACE_WALL:
+               case REQUEST_REPAIR:
+               case REQUEST_DROP_ITEM: return size == 12;
+               case REQUEST_REMOVE_BLOCK:
+               case REQUEST_REMOVE_WALL:
+               case REQUEST_CONSUME:
+               case REQUEST_TREASURE_OPEN: return size == 8;
+               case REQUEST_ITEM_PICKUP:
+               case REQUEST_CRAFT: return size == 20;
+               case REQUEST_ATTACK: return size == 4;
+               case REQUEST_SHOOT: return size == 16;
+               case REQUEST_TILE_ACTION: return size == 16;
+               case REQUEST_PVP_STATE: return size == 1;
+               case REQUEST_INVENTORY_LAYOUT: return size >= 5 && size <= 8192;
+               case REQUEST_CHEST_LAYOUT: return size >= 21 && size <= 16384;
+               case COMMAND_REQUEST: return size >= 3 && size <= 1538;
+               case CHAT: return size >= 3 && size <= 1202;
+               case TYPING_STATE: return size == 5;
+               case PING:
+               case PONG: return size == 4;
+               default: return false;
+            }
+         }
+         switch(type)
+         {
+            case WELCOME: return size == 8;
+            case REJECT:
+            case ERROR:
+            case COMMAND_RESULT: return size >= 2 && size <= 4096;
+            case WORLD_INIT:
+            case DYNAMIC_WORLD_STATE: return size >= 4 && size <= MAX_PAYLOAD;
+            case PLAYER_JOIN: return size >= 5 && size <= 32768;
+            case PLAYER_LEAVE:
+            case CREATURE_REMOVE:
+            case PING:
+            case PONG:
+            case ADMIN_XP:
+            case ADMIN_LEVEL: return size == 4;
+            case SNAPSHOT:
+            case TILE_PATCH: return size >= 4 && size <= 1024 * 1024;
+            case CREATURE_SPAWN: return size >= 35 && size <= 1024;
+            case PROJECTILE_SPAWN: return size >= 51 && size <= 1024;
+            case INVENTORY_SYNC: return size >= 9 && size <= 16384;
+            case TREASURE_OPEN_RESULT: return size >= 8 && size <= 1024;
+            case CHAT: return size >= 2 && size <= 1400;
+            case PVP_STATE:
+            case TYPING_STATE:
+            case XRAY_STATE:
+            case OP_STATE: return size == 5;
+            case ADMIN_TELEPORT: return size == 16;
+            case HOST_DISCONNECTED:
+            case PVP_DEATH:
+            case RETURN_TO_LOBBY: return size == 0;
+            default: return false;
+         }
+      }
 
       public function MultiplayerProtocol()
       {

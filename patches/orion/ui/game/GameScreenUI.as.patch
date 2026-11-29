@@ -1,6 +1,9 @@
 --- a/orion/ui/game/GameScreenUI.as
 +++ b/orion/ui/game/GameScreenUI.as
-@@ -3,10 +3,20 @@
+@@ -1,12 +1,23 @@
+ package orion.ui.game
+ {
++   import orion.ui.lobby.MultiplayerPageUI;
     import assets.*;
     import flash.display.*;
     import flash.events.*;
@@ -22,7 +25,7 @@
     import orion.quests.*;
     import orion.tutorial.*;
     import orion.ui.*;
-@@ -16,12 +26,51 @@
+@@ -16,12 +27,52 @@
     import orion.ui.game.tutorial.*;
     import orion.ui.general.*;
     import orion.worlds.*;
@@ -40,41 +43,42 @@
 +
 +      private static const MINI_MAP_HEIGHT:int = 176;
 +
-+      private static const AVAILABLE_COMMANDS:Array = ["/help","/list","/ops","/op","/deop","/give","/xp","/level","/heal","/kill","/kick","/ban","/unban","/pvp","/tp","/tphere","/spawn","/time","/gamerule","/say","/save-all","/xray","/invsee","/item","/clear","/repair"];
++      private static const AVAILABLE_COMMANDS:Array = ["/help","/list","/ops","/op","/deop","/give","/xp","/level","/heal","/kill","/kick","/ban","/unban","/pvp","/tp","/tphere","/spawn","/time","/gamerule","/say","/save-all","/xray","/invsee","/item","/clear","/repair","/importprofile"];
 +
 +      private static const COMMAND_USAGE:Object = {
-+         "/help":"/help [1..4]",
-+         "/list":"/list",
-+         "/ops":"/ops",
-+         "/op":"/op <игрок>",
-+         "/deop":"/deop <игрок>",
-+         "/give":"/give <игрок> <ID> [кол-во]",
-+         "/xp":"/xp <игрок> <опыт>",
-+         "/level":"/level <игрок> <уровень|+N|-N>",
-+         "/heal":"/heal [игрок]",
-+         "/kill":"/kill [игрок]",
-+         "/kick":"/kick <игрок> [причина]",
-+         "/ban":"/ban <игрок> [причина]",
-+         "/unban":"/unban <ник|ip>",
-+         "/pvp":"/pvp [on|off]",
-+         "/tp":"/tp <цель> | /tp [игрок] <x|~> <y|~>",
-+         "/tphere":"/tphere <игрок>",
-+         "/spawn":"/spawn [игрок]",
-+         "/time":"/time set <day|noon|night|midnight|0..1439>",
-+         "/gamerule":"/gamerule <doDaylightCycle|doMobSpawning> <true|false>",
-+         "/say":"/say <сообщение>",
-+         "/save-all":"/save-all",
-+         "/xray":"/xray [игрок] [on|off]",
-+         "/invsee":"/invsee <игрок> [страница] — ХОСТ",
-+         "/item":"/item <игрок> <слот 1..45> <ID|air> [кол-во] — ХОСТ",
-+         "/clear":"/clear [игрок] [ID] — ХОСТ",
-+         "/repair":"/repair [игрок] — ХОСТ"
-+      };
++   "/help": "/help [1..4]",
++   "/list": "/list",
++   "/ops": "/ops",
++   "/op": "/op <player>",
++   "/deop": "/deop <player>",
++   "/give": "/give <player> <ID> [count]",
++   "/xp": "/xp <player> <xp>",
++   "/level": "/level <player> <level|+N|-N>",
++   "/heal": "/heal [player]",
++   "/kill": "/kill [player]",
++   "/kick": "/kick <player> [reason]",
++   "/ban": "/ban <player> [reason]",
++   "/unban": "/unban <nick|ip>",
++   "/pvp": "/pvp [on|off]",
++   "/tp": "/tp <target> | /tp [player] <x|~> <y|~>",
++   "/tphere": "/tphere <player>",
++   "/spawn": "/spawn [player]",
++   "/time": "/time set <day|noon|night|midnight|0..1439>",
++   "/gamerule": "/gamerule <doDaylightCycle|doMobSpawning> <true|false>",
++   "/say": "/say <message>",
++   "/save-all": "/save-all",
++   "/xray": "/xray [player] [on|off]",
++   "/invsee": "/invsee <player> [page] — HOST",
++   "/item": "/item <player> <slot 1..45> <ID|air> [count] — HOST",
++   "/clear": "/clear [player] [ID] — HOST",
++   "/repair": "/repair [player] — HOST",
++   "/importprofile": "/importprofile <player> (HOST, lobby, trusted copy)"
++};
 +
        public var _topPanel:TopPanelUI;
  
        protected var _bottomPanel:BottomPanelUI;
-@@ -53,6 +102,98 @@
+@@ -53,6 +104,98 @@
        protected var _notifyBookTravelerButton:ButtonUI;
  
        protected var _notifyLighting:LightingIconUI;
@@ -173,7 +177,7 @@
  
        public function GameScreenUI(param1:DisplayObjectContainer)
        {
-@@ -72,12 +213,19 @@
+@@ -72,12 +215,19 @@
           this._notifyWarehouseButton.visible = false;
           this._notifyBookTravelerButton.visible = true;
           this.positionNotifyButtons();
@@ -193,7 +197,7 @@
           this._topPanel = new TopPanelUI(this);
           this._bottomPanel = this.createBottomPanel(this);
           this._buffsViewers = new Vector.<BuffViewerUI>(10,true);
-@@ -98,6 +246,10 @@
+@@ -98,6 +248,10 @@
           this._notifyTutorialQuestButton = new ButtonUI(this._notifyPanel).setImage(Images.BUTTON_NOTIFICATION_TUTORIAL_QUEST).setSize(58,58) as ButtonUI;
           this._notifyWarehouseButton = new ButtonUI(this._notifyPanel).setImage(Images.BUTTON_NOTIFICATION_CHEST).setSize(58,58) as ButtonUI;
           this._notifyBookTravelerButton = new ButtonUI(this._notifyPanel).setImage(Images.BUTTON_NOTIFICATION_BOOK_TRAVELER).setSize(58,58) as ButtonUI;
@@ -204,7 +208,7 @@
           new GameToolTipUI(this);
        }
  
-@@ -105,22 +257,109 @@
+@@ -105,22 +259,109 @@
        {
           addEventListener(MouseEvent.MOUSE_DOWN,this.onClick);
           addEventListener(MouseEvent.MOUSE_UP,this.onClick);
@@ -314,7 +318,7 @@
        }
  
        override protected function update() : void
-@@ -128,6 +367,1748 @@
+@@ -128,6 +369,1748 @@
           this._bottomPanel.y = stage.stageHeight - this._bottomPanel.height;
           this._savingLabel.y = this._bottomPanel.y - 32;
           this.positionNotifyButtons();
@@ -352,7 +356,7 @@
 +         this._hostStopButton.visible = _loc1_;
 +         this._hostStopButton.active = _loc1_;
 +         this._hostStopButton.enabled = _loc1_;
-+         this._hostStopButton.text = Context.app._choosedLanguage == "ru" ? "ОСТАНОВИТЬ" : "STOP HOST";
++         this._hostStopButton.text = MultiplayerPageUI.loc("STOP HOST");
 +         this.positionHostStopButton();
 +      }
 +
@@ -690,7 +694,7 @@
 +            return;
 +         }
 +         this._mapButton.visible = !this._mapOpen && Context.world != null && Context.world.created && Context.world.player != null;
-+         this._mapButtonLabel.text = (Context.app._choosedLanguage == "ru" ? "Карта Мира" : "World Map") + "   [M]";
++         this._mapButtonLabel.text = (MultiplayerPageUI.loc("World Map")) + "   [M]";
 +         this._mapButton.x = stage.stageWidth - MINI_MAP_WIDTH - 12;
 +         this._mapButton.y = 10;
 +         this.positionMiniMap();
@@ -707,7 +711,7 @@
 +         var _loc2_:int = int(Context.world.player.center.y / Tile.SIZE);
 +         var _loc3_:int = this._mapVisited == null || this._mapVisited.length == 0 ? 0 : int(this._mapRevealedCount * 100 / this._mapVisited.length);
 +         this._miniMapCoordinates.text = "X " + _loc1_ + "  Y " + _loc2_;
-+         this._miniMapDiscovery.text = (Context.app._choosedLanguage == "ru" ? "ОТКРЫТО " : "EXPLORED ") + _loc3_ + "%";
++         this._miniMapDiscovery.text = (MultiplayerPageUI.loc("EXPLORED ")) + _loc3_ + "%";
 +      }
 +
 +      private function _mapButton_OnClick(param1:MouseEvent) : void
@@ -1314,7 +1318,7 @@
 +         this._mapTitle.width = stage.stageWidth;
 +         this._mapTitle.x = 0;
 +         this._mapTitle.y = 8;
-+         this._mapTitle.text = Context.app._choosedLanguage == "ru" ? "Карта Мира  •  колесо — масштаб " + int(this._mapZoom * 100) + "%  •  M / ESC — закрыть" : "World Map  •  wheel zoom " + int(this._mapZoom * 100) + "%  •  M / ESC to close";
++         this._mapTitle.text = MultiplayerPageUI.loc("World Map • wheel zoom {0}% • M / ESC to close",[int(this._mapZoom * 100)]);
 +         this.updateMapMarkers();
 +      }
 +
@@ -1547,7 +1551,7 @@
 +         }
 +         if(!param1.alive)
 +         {
-+            return isRu ? "[Мёртв]" : "[Dead]";
++            return MultiplayerPageUI.loc("[Dead]");
 +         }
 +         if(param1.itemInHand != null)
 +         {
@@ -1562,27 +1566,27 @@
 +            }
 +            if(param1.itemInHand is MiningItem || param1.itemInHand is ToolItem)
 +            {
-+               return (isRu ? "[Добыча: " : "[Mining: ") + itemTitle + "]";
++               return (MultiplayerPageUI.loc("[Mining: ")) + itemTitle + "]";
 +            }
 +            if(param1.itemInHand is WeaponItem || param1.itemInHand is MeleeWeaponItem || param1.itemInHand is RangedWeaponItem)
 +            {
-+               return (isRu ? "[Оружие: " : "[Weapon: ") + itemTitle + "]";
++               return (MultiplayerPageUI.loc("[Weapon: ")) + itemTitle + "]";
 +            }
 +            if(param1.itemInHand is BlockItem || param1.itemInHand is WallItem)
 +            {
-+               return (isRu ? "[Стройка: " : "[Building: ") + itemTitle + "]";
++               return (MultiplayerPageUI.loc("[Building: ")) + itemTitle + "]";
 +            }
 +            if(param1.itemInHand is ConsumableItem)
 +            {
-+               return (isRu ? "[Припас: " : "[Item: ") + itemTitle + "]";
++               return (MultiplayerPageUI.loc("[Item: ")) + itemTitle + "]";
 +            }
 +            return "[" + itemTitle + "]";
 +         }
 +         if(Math.abs(param1.velocity.x) > 0.5 || Math.abs(param1.velocity.y) > 0.5)
 +         {
-+            return isRu ? "[В пути]" : "[Moving]";
++            return MultiplayerPageUI.loc("[Moving]");
 +         }
-+         return isRu ? "[Свободен]" : "[Idle]";
++         return MultiplayerPageUI.loc("[Idle]");
 +      }
 +
 +      private function cleanupRemotePlayerMapIcons() : void
@@ -1946,7 +1950,7 @@
 +            var cmd:String = String(AVAILABLE_COMMANDS[i]);
 +            if(cmd.indexOf(prefix) == 0)
 +            {
-+               var usage:String = String(COMMAND_USAGE[cmd]);
++               var usage:String = MultiplayerPageUI.commandHint(String(COMMAND_USAGE[cmd]));
 +               matches.push(usage != null ? usage : cmd);
 +            }
 +            i++;
@@ -2019,7 +2023,7 @@
 +         {
 +            if(Context.multiplayer.sendChat(msg))
 +            {
-+               this.onGameChatMessage((Context.app._choosedLanguage == "ru" ? "Вы" : "You") + " (" + Context.multiplayer.localNickname + "): " + msg);
++               this.onGameChatMessage((MultiplayerPageUI.loc("You")) + " (" + Context.multiplayer.localNickname + "): " + msg);
 +            }
 +         }
 +         this.closeGameChat();
@@ -2063,7 +2067,7 @@
        }
  
        override protected function onStageResize() : void
-@@ -398,6 +2379,22 @@
+@@ -398,6 +2381,22 @@
           {
              return;
           }
@@ -2086,7 +2090,7 @@
           var _loc2_:Controller = Context.game.controller;
           if(param1.delta > 0)
           {
-@@ -443,5 +2440,317 @@
+@@ -443,5 +2442,322 @@
        {
           Context.game.showBookTraveler();
        }
@@ -2263,97 +2267,102 @@
 +            return null;
 +         }
 +         bId = tile.blockId;
++         if(bId > 0 && bId < Block.BLOCKS.length)
++         {
++            blk = Block.BLOCKS[bId];
++            if(blk != null && blk.item != null && blk.item.name != null && blk.item.name.length > 0) return blk.item.name;
++         }
 +         if(bId == 5)
 +         {
-+            return "Угольная руда";
++            return MultiplayerPageUI.loc("Coal ore");
 +         }
 +         if(bId == 167)
 +         {
-+            return "Бронзовая руда";
++            return MultiplayerPageUI.loc("Bronze ore");
 +         }
 +         if(bId == 6)
 +         {
-+            return "Железная руда";
++            return MultiplayerPageUI.loc("Iron ore");
 +         }
 +         if(bId == 7)
 +         {
-+            return "Золотая руда";
++            return MultiplayerPageUI.loc("Gold ore");
 +         }
 +         if(bId == 8)
 +         {
-+            return "Алмазная руда";
++            return MultiplayerPageUI.loc("Diamond ore");
 +         }
 +         if(bId == 9)
 +         {
-+            return "Огненная руда";
++            return MultiplayerPageUI.loc("Fire ore");
 +         }
 +         if(bId == 51)
 +         {
-+            return "Сундук";
++            return MultiplayerPageUI.loc("Chest");
 +         }
 +         if(bId == 199)
 +         {
-+            return "Золотой сундук";
++            return MultiplayerPageUI.loc("Golden chest");
 +         }
 +         if(bId == 156)
 +         {
-+            return "Сундук сокровищ";
++            return MultiplayerPageUI.loc("Treasure chest");
 +         }
 +         if(bId == 78)
 +         {
-+            return "Кристалл жизни";
++            return MultiplayerPageUI.loc("Life crystal");
 +         }
 +         if(bId == 79)
 +         {
-+            return "Основание кристалла жизни";
++            return MultiplayerPageUI.loc("Life crystal base");
 +         }
 +         if(bId == Block.CORE.id)
 +         {
-+            return "Ядро";
++            return MultiplayerPageUI.loc("Core");
 +         }
 +         if(bId == Block.BEDROCK.id)
 +         {
-+            return "Коренная порода";
++            return MultiplayerPageUI.loc("Bedrock");
 +         }
 +         if(bId == Block.OBSIDIAN.id)
 +         {
-+            return "Обсидиан";
++            return MultiplayerPageUI.loc("Obsidian");
 +         }
 +         if(bId == Block.STONE.id)
 +         {
-+            return "Камень";
++            return MultiplayerPageUI.loc("Stone");
 +         }
 +         if(bId == Block.DIRT.id)
 +         {
-+            return "Земля";
++            return MultiplayerPageUI.loc("Dirt");
 +         }
 +         if(bId == Block.PLOWED_DIRT.id)
 +         {
-+            return "Вспаханная земля";
++            return MultiplayerPageUI.loc("Plowed dirt");
 +         }
 +         if(bId == Block.GRASS.id)
 +         {
-+            return "Трава";
++            return MultiplayerPageUI.loc("Grass");
 +         }
 +         if(bId == Block.TALL_GRASS.id)
 +         {
-+            return "Высокая трава";
++            return MultiplayerPageUI.loc("Tall grass");
 +         }
 +         if(bId == Block.TREE.id)
 +         {
-+            return "Дерево";
++            return MultiplayerPageUI.loc("Tree");
 +         }
 +         if(bId == Block.WOOD.id)
 +         {
-+            return "Древесина";
++            return MultiplayerPageUI.loc("Wood");
 +         }
 +         if(bId == Block.SAND.id)
 +         {
-+            return "Песок";
++            return MultiplayerPageUI.loc("Sand");
 +         }
 +         if(bId == Block.CLAY.id)
 +         {
-+            return "Глина";
++            return MultiplayerPageUI.loc("Clay");
 +         }
 +         if(bId != 0)
 +         {
@@ -2368,23 +2377,23 @@
 +            catch(eB:Error)
 +            {
 +            }
-+            return "Блок #" + bId;
++            return MultiplayerPageUI.loc("Block #") + bId;
 +         }
 +         if(tile.liquidId != 0)
 +         {
 +            if(tile.liquidId == 1)
 +            {
-+               return "Вода";
++               return MultiplayerPageUI.loc("Water");
 +            }
 +            if(tile.liquidId == 2)
 +            {
-+               return "Лава";
++               return MultiplayerPageUI.loc("Lava");
 +            }
 +            if(tile.liquidId == 3)
 +            {
-+               return "Кислота";
++               return MultiplayerPageUI.loc("Acid");
 +            }
-+            return "Жидкость #" + tile.liquidId;
++            return MultiplayerPageUI.loc("Liquid #") + tile.liquidId;
 +         }
 +         if(tile.wallId != 0)
 +         {
@@ -2393,7 +2402,7 @@
 +               w = Wall.WALLS[tile.wallId];
 +               if(w != null && w.item != null && w.item.name != null && w.item.name.length > 0)
 +               {
-+                  return "Стена: " + w.item.name;
++                  return MultiplayerPageUI.loc("Wall: ") + w.item.name;
 +               }
 +            }
 +            catch(eW:Error)

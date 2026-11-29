@@ -1,5 +1,6 @@
 package orion.multiplayer
 {
+   import orion.ui.lobby.MultiplayerPageUI;
    import flash.net.InterfaceAddress;
    import flash.net.NetworkInfo;
    import flash.net.NetworkInterface;
@@ -174,6 +175,8 @@ package orion.multiplayer
 
       private var _lastCommandTimes:Dictionary = new Dictionary();
 
+      private var _offeredProfiles:Dictionary = new Dictionary();
+
       private var _blacklist:Array = null;
 
       private var _lastPvpBlockedNotice:int = 0;
@@ -229,9 +232,9 @@ package orion.multiplayer
          var dots:String = dotsNum == 1 ? "." : (dotsNum == 2 ? ".." : "...");
          if(typers.length == 1)
          {
-            return typers[0] + " печатает" + dots;
+            return MultiplayerPageUI.loc("{0} is typing",[typers[0]]) + dots;
          }
-         return typers[0] + " и еще " + (typers.length - 1) + " печатают" + dots;
+         return MultiplayerPageUI.loc("{0} and {1} others are typing",[typers[0],typers.length - 1]) + dots;
       }
 
       public function returnAllToLobby() : void
@@ -253,6 +256,14 @@ package orion.multiplayer
       {
          this.detachWorldSignals();
          this._gameReady = false;
+         if(this.isHost && this._server != null)
+         {
+            for each(var lobbyConnection:NetworkConnection in this._server.connections)
+            {
+               lobbyConnection.worldReady = false;
+               lobbyConnection.worldPending = false;
+            }
+         }
          this.chatInputActive = false;
          this.typingPlayers = new Dictionary();
          this.suppressPauseOnce = false;
@@ -272,34 +283,28 @@ package orion.multiplayer
 
       public function sendChat(msg:String) : Boolean
       {
-         if(msg == null)
-         {
-            return false;
-         }
-         msg = msg.replace(/^\s+|\s+$/g,"");
-         if(msg.length == 0)
-         {
-            return false;
-         }
-         if(msg.charAt(0) == "/")
-         {
-            this.executeHostCommand(msg);
-            return false;
-         }
+         if(msg == null) return false;
+         msg = msg.replace(/[\x00-\x1f\x7f]/g," ").replace(/^\s+|\s+$/g,"");
+         if(msg.length == 0) return false;
+         if(msg.charAt(0) == "/") { this.executeHostCommand(msg); return false; }
+         msg = msg.substr(0,MultiplayerProtocol.CHAT_LENGTH);
          var out:ByteArray = new ByteArray();
-         var prof:Object = this._profiles[this._localPlayerId];
-         var nick:String = prof != null && prof.name != null ? prof.name : "Player";
-         var fullMsg:String = nick + ": " + msg;
-         out.writeUTF(fullMsg);
-         if(this._mode == MODE_HOST && this._server != null)
+         if(this.isHost && this._server != null)
          {
-            this._server.broadcast(MultiplayerProtocol.CHAT,0,out,null);
+            out.writeUTF(this.localNickname + ": " + msg);
+            this._server.broadcast(MultiplayerProtocol.CHAT,HOST_PLAYER_ID,out);
          }
-         else if(this._mode == MODE_CLIENT && this._client != null)
+         else if(this.isClient && this._client != null)
          {
-            this._client.send(MultiplayerProtocol.CHAT,0,out);
+            out.writeUTF(msg);
+            this._client.send(MultiplayerProtocol.CHAT,this._localPlayerId,out);
          }
          return true;
+      }
+
+      public function get clientProfile() : Object
+      {
+         return this.isClient ? this._profiles[this._localPlayerId] : null;
       }
 
       public function isOperator(playerId:int = 0) : Boolean
@@ -322,7 +327,7 @@ package orion.multiplayer
          var now:int;
          var command:String;
          var identity:Object = this._connectionIds[connection];
-         if(identity == null || payload == null || payload.length > 1024)
+         if(identity == null || payload == null || payload.length > 1538)
          {
             return;
          }
@@ -335,6 +340,8 @@ package orion.multiplayer
          this._lastCommandTimes[actor] = now;
          this._commandActorId = actor;
          this._commandReplyConnection = connection;
+         var previousLanguage:String = MultiplayerPageUI.languageOverride;
+         MultiplayerPageUI.languageOverride = this._profiles[actor] != null ? this._profiles[actor].language : null;
          try
          {
             command = payload.readUTF();
@@ -345,10 +352,11 @@ package orion.multiplayer
          }
          catch(commandError:Error)
          {
-            this.systemMessage(this.isRussian ? "Не удалось выполнить команду. Проверьте аргументы." : "Command failed. Check its arguments.");
+            this.systemMessage(MultiplayerPageUI.loc("Command failed. Check its arguments."));
          }
          finally
          {
+            MultiplayerPageUI.languageOverride = previousLanguage;
             this._commandActorId = 0;
             this._commandReplyConnection = null;
          }
@@ -397,7 +405,7 @@ package orion.multiplayer
          if(this.isClient && cmd == "/xray" && args.length == 1 && !this.isOperator() && this.xrayAllowedPlayers[this._localPlayerId] === true)
          {
             this.xrayEnabled = !this.xrayEnabled;
-            this.systemMessage("X-Ray " + (this.xrayEnabled ? "ON" : "OFF"));
+            this.systemMessage("X-Ray " + (MultiplayerPageUI.loc(this.xrayEnabled ? "ON" : "OFF")));
             return;
          }
          if(this.isClient)
@@ -422,7 +430,7 @@ package orion.multiplayer
             {
                if(cmd == "/list" || this.isOperator(int(row.id)))
                {
-                  names.push("#" + row.id + " " + row.name + (row.isHost ? " [HOST]" : (this.isOperator(int(row.id)) ? " [OP]" : "")));
+                  names.push("#" + row.id + " " + row.name + (row.isHost ? " [" + MultiplayerPageUI.loc("HOST") + "]" : (this.isOperator(int(row.id)) ? " [OP]" : "")));
                }
             }
             this.systemMessage(names.join("; "));
@@ -435,13 +443,30 @@ package orion.multiplayer
          }
          if(!this.isOperator(actor))
          {
-            this.systemMessage(this.isRussian ? "Нужны права оператора. Хост может выдать их: /op <игрок>." : "Operator permission required. The host can use /op <player>.");
+            this.systemMessage(MultiplayerPageUI.loc("Operator permission required. The host can use /op <player>."));
             return;
          }
-         var hostOnly:Boolean = cmd == "/op" || cmd == "/deop" || cmd == "/admin" || cmd == "/invsee" || cmd == "/item" || cmd == "/clear" || cmd == "/repair";
+         var hostOnly:Boolean = cmd == "/importprofile" || cmd == "/op" || cmd == "/deop" || cmd == "/admin" || cmd == "/invsee" || cmd == "/item" || cmd == "/clear" || cmd == "/repair";
          if(hostOnly && actor != HOST_PLAYER_ID)
          {
-            this.systemMessage(this.isRussian ? "Эта команда доступна только хосту." : "This command is host-only.");
+            this.systemMessage(MultiplayerPageUI.loc("This command is host-only."));
+            return;
+         }
+         if(cmd == "/importprofile")
+         {
+            var importId:int = args.length == 2 ? this.resolvePlayerId(String(args[1])) : -1;
+            if(this._gameReady || importId < 2 || this._offeredProfiles[importId] == null)
+            {
+               this.systemMessage(MultiplayerPageUI.loc("In the lobby: /importprofile <id|nick>. Import trusted characters only."));
+               return;
+            }
+            var offered:Object = RemotePlayerEntity.safeProfile(this._offeredProfiles[importId],true);
+            var checked:CharacterInventory = new CharacterInventory();
+            checked.load(offered.another_data);
+            if(!this.validInventorySlotTypes(checked,int(offered.level))) throw new Error("INVALID_PROFILE_EQUIPMENT");
+            this._profiles[importId] = offered;
+            this.broadcastPlayerJoin(importId,offered);
+            this.systemMessage(MultiplayerPageUI.loc("Imported: ") + this.playerDisplayName(importId));
             return;
          }
          if(cmd == "/op" || cmd == "/deop" || cmd == "/admin")
@@ -454,7 +479,7 @@ package orion.multiplayer
             var roleTarget:int = this.resolvePlayerId(String(args[1]));
             if(roleTarget <= 0 || roleTarget == HOST_PLAYER_ID)
             {
-               this.systemMessage(this.isRussian ? "Выберите подключённого игрока. Права хоста неизменны." : "Choose a connected player. Host permissions cannot change.");
+               this.systemMessage(MultiplayerPageUI.loc("Choose a connected player. Host permissions cannot change."));
                return;
             }
             var enabled:Boolean = cmd != "/deop";
@@ -473,7 +498,7 @@ package orion.multiplayer
             }
             if(this.resolvePlayerId(String(args[1])) == HOST_PLAYER_ID)
             {
-               this.systemMessage(this.isRussian ? "Хоста нельзя исключить или заблокировать." : "The host cannot be kicked or banned.");
+               this.systemMessage(MultiplayerPageUI.loc("The host cannot be kicked or banned."));
                return;
             }
             if(cmd == "/kick")
@@ -531,7 +556,7 @@ package orion.multiplayer
             var xTarget:int = args.length > 1 ? this.resolvePlayerId(String(args[1])) : actor;
             if(xTarget <= 0)
             {
-               this.systemMessage(this.isRussian ? "Игрок не найден." : "Player not found.");
+               this.systemMessage(MultiplayerPageUI.loc("Player not found."));
                return;
             }
             if(args.length > 2 && !this.validCommandBoolean(String(args[2])))
@@ -549,7 +574,7 @@ package orion.multiplayer
                this.systemMessage("/say <message>");
                return;
             }
-            var announcement:String = "[" + (actor == HOST_PLAYER_ID ? "HOST" : "OP " + this.playerDisplayName(actor)) + "] " + args.slice(1).join(" ").substr(0,400);
+            var announcement:String = "[" + (actor == HOST_PLAYER_ID ? MultiplayerPageUI.loc("HOST") : "OP " + this.playerDisplayName(actor)) + "] " + args.slice(1).join(" ").substr(0,400);
             var chat:ByteArray = new ByteArray();
             chat.writeUTF(announcement);
             this._server.broadcast(MultiplayerProtocol.CHAT,HOST_PLAYER_ID,chat);
@@ -558,7 +583,7 @@ package orion.multiplayer
          }
          if(!this._gameReady || Context.world == null || Context.game == null)
          {
-            this.systemMessage(this.isRussian ? "Сначала запустите мир." : "Start a world first.");
+            this.systemMessage(MultiplayerPageUI.loc("Start a world first."));
             return;
          }
          if(cmd == "/tp" || cmd == "/teleport" || cmd == "/tphere" || cmd == "/spawn")
@@ -583,7 +608,7 @@ package orion.multiplayer
             }
             Context.world.setGameTime(int(minute / 60),int(minute % 60));
             this.broadcastSnapshot();
-            this.systemMessage("Time: " + int(minute / 60) + ":" + (minute % 60 < 10 ? "0" : "") + int(minute % 60));
+            this.systemMessage(MultiplayerPageUI.loc("Time: ") + int(minute / 60) + ":" + (minute % 60 < 10 ? "0" : "") + int(minute % 60));
             return;
          }
          if(cmd == "/gamerule")
@@ -616,18 +641,18 @@ package orion.multiplayer
             var healthId:int = this.resolvePlayerId(args.length > 1 ? String(args[1]) : "@s");
             if(cmd == "/kill" && healthId == HOST_PLAYER_ID && actor != HOST_PLAYER_ID)
             {
-               this.systemMessage(this.isRussian ? "Хост защищён от /kill оператора." : "Operators cannot /kill the host.");
+               this.systemMessage(MultiplayerPageUI.loc("Operators cannot /kill the host."));
                return;
             }
             var healthPlayer:CharacterEntity = this.commandPlayer(healthId);
             if(healthPlayer == null)
             {
-               this.systemMessage(this.isRussian ? "Игрок недоступен." : "Player unavailable.");
+               this.systemMessage(MultiplayerPageUI.loc("Player unavailable."));
                return;
             }
             if(cmd == "/heal" && !healthPlayer.alive)
             {
-               this.systemMessage(this.isRussian ? "Дождитесь возрождения игрока." : "Wait for the player to respawn.");
+               this.systemMessage(MultiplayerPageUI.loc("Wait for the player to respawn."));
                return;
             }
             healthPlayer.health = cmd == "/heal" ? healthPlayer.maxHealth : 0;
@@ -643,7 +668,7 @@ package orion.multiplayer
          {
             Context.app.saveActiveMultiplayerWorld();
             Context.app.saveCurrentProfile();
-            this.systemMessage(this.isRussian ? "Мир и профиль хоста сохранены." : "World and host profile saved.");
+            this.systemMessage(MultiplayerPageUI.loc("World and host profile saved."));
             return;
          }
          if(cmd == "/invsee" || cmd == "/item" || cmd == "/clear" || cmd == "/repair")
@@ -651,7 +676,7 @@ package orion.multiplayer
             this.commandInventory(cmd,args);
             return;
          }
-         this.systemMessage(this.isRussian ? "Неизвестная команда. /help 1" : "Unknown command. /help 1");
+         this.systemMessage(MultiplayerPageUI.loc("Unknown command. /help 1"));
       }
 
       private function commandBoolean(value:String) : Boolean
@@ -699,7 +724,7 @@ package orion.multiplayer
             payload.writeBoolean(enabled);
             connection.send(MultiplayerProtocol.XRAY_STATE,HOST_PLAYER_ID,payload);
          }
-         this.systemMessage("X-Ray " + (enabled ? "ON" : "OFF") + " -> " + this.playerDisplayName(playerId));
+         this.systemMessage("X-Ray " + (MultiplayerPageUI.loc(enabled ? "ON" : "OFF")) + " -> " + this.playerDisplayName(playerId));
       }
 
       private function commandTeleport(cmd:String, args:Array) : void
@@ -743,12 +768,12 @@ package orion.multiplayer
          var subject:CharacterEntity = this.commandPlayer(subjectId);
          if(subject == null || !subject.alive)
          {
-            this.systemMessage(this.isRussian ? "Игрок недоступен." : "Player unavailable.");
+            this.systemMessage(MultiplayerPageUI.loc("Player unavailable."));
             return;
          }
          if(subjectId == HOST_PLAYER_ID && this.commandActorId != HOST_PLAYER_ID)
          {
-            this.systemMessage(this.isRussian ? "Оператор не может перемещать хоста." : "Operators cannot move the host.");
+            this.systemMessage(MultiplayerPageUI.loc("Operators cannot move the host."));
             return;
          }
          if(cmd == "/spawn")
@@ -779,7 +804,7 @@ package orion.multiplayer
          }
          if(!isFinite(x) || !isFinite(y) || x < 0 || y < 0 || x + subject.width >= Context.world.tilesX * Tile.SIZE || y + subject.height >= Context.world.tilesY * Tile.SIZE)
          {
-            this.systemMessage(this.isRussian ? "Координаты за границами мира." : "Coordinates outside the world.");
+            this.systemMessage(MultiplayerPageUI.loc("Coordinates outside the world."));
             return;
          }
          subject.setPosition(x,y);
@@ -817,11 +842,11 @@ package orion.multiplayer
          var inventory:CharacterInventory = this.inventoryForPlayer(targetId);
          if(inventory == null)
          {
-            this.systemMessage(this.isRussian ? "Инвентарь недоступен." : "Inventory unavailable.");
+            this.systemMessage(MultiplayerPageUI.loc("Inventory unavailable."));
             return;
          }
          var groups:Array = [inventory.items,inventory.armors,inventory.socialArmors,inventory.projectiles];
-         var labels:Array = ["slot","armor","social","ammo"];
+         var labels:Array = [MultiplayerPageUI.loc("Items"),MultiplayerPageUI.loc("Armor"),MultiplayerPageUI.loc("Social armor"),MultiplayerPageUI.loc("Ammo")];
          if(cmd == "/invsee")
          {
             var entries:Array = [];
@@ -841,7 +866,7 @@ package orion.multiplayer
                group++;
             }
             var page:int = args.length > 2 ? Math.max(1,int(args[2])) : 1;
-            this.systemMessage("Inventory " + this.playerDisplayName(targetId) + " " + page + "/" + Math.max(1,Math.ceil(entries.length / 5)));
+            this.systemMessage(MultiplayerPageUI.loc("Inventory ") + this.playerDisplayName(targetId) + " " + page + "/" + Math.max(1,Math.ceil(entries.length / 5)));
             i = (page - 1) * 5;
             while(i < Math.min(entries.length,page * 5))
             {
@@ -927,7 +952,7 @@ package orion.multiplayer
          {
             page = 1;
          }
-         this.systemMessage((this.isRussian ? "Команды " : "Commands ") + page + "/4 — /help <1..4>");
+         this.systemMessage((MultiplayerPageUI.loc("Commands ")) + page + "/4 — /help <1..4>");
          if(page == 1)
          {
             this.systemMessage("/list | /ops | /pvp [on|off]");
@@ -946,18 +971,19 @@ package orion.multiplayer
          else if(page == 3)
          {
             this.systemMessage("/op <player> | /deop <player> (HOST)");
+            this.systemMessage("/importprofile <player> (HOST, lobby, trusted copy)");
             this.systemMessage("/kick <player> [reason] | /ban <player> [reason]");
             this.systemMessage("/unban <nick|ip>");
-            this.systemMessage(this.isRussian ? "ОП не может перемещать, убить, кикнуть или забанить хоста." : "OP cannot move, kill, kick or ban the host.");
+            this.systemMessage(MultiplayerPageUI.loc("OP cannot move, kill, kick or ban the host."));
          }
          else
          {
-            this.systemMessage(this.isRussian ? "Только хост — управление инвентарём:" : "HOST only — inventory editing:");
+            this.systemMessage(MultiplayerPageUI.loc("HOST only — inventory editing:"));
             this.systemMessage("/invsee <player> [page]");
             this.systemMessage("/item <player> <slot 1..45> <itemId|air> [count]");
             this.systemMessage("/clear [player] [itemId] | /repair [player]");
          }
-         this.systemMessage(this.isRussian ? "Цель: id, ник, me или @s. Права ОП действуют до отключения." : "Target: id, nickname, me or @s. OP lasts until disconnect.");
+         this.systemMessage(MultiplayerPageUI.loc("Target: id, nickname, me or @s. OP lasts until disconnect."));
       }
 
       private function commandKick(param1:String, param2:String) : void
@@ -965,24 +991,24 @@ package orion.multiplayer
          var _loc3_:int = this.resolvePlayerId(param1);
          if(_loc3_ <= 0)
          {
-            this.systemMessage(this.isRussian ? "Игрок не найден." : "Player not found.");
+            this.systemMessage(MultiplayerPageUI.loc("Player not found."));
             return;
          }
          if(_loc3_ == HOST_PLAYER_ID)
          {
-            this.systemMessage(this.isRussian ? "Хост не может выгнать себя." : "The host cannot kick itself.");
+            this.systemMessage(MultiplayerPageUI.loc("The host cannot kick itself."));
             return;
          }
          var _loc4_:NetworkConnection = this._idConnections[_loc3_] as NetworkConnection;
          if(_loc4_ == null)
          {
-            this.systemMessage(this.isRussian ? "Игрок уже отключён." : "Player is already disconnected.");
+            this.systemMessage(MultiplayerPageUI.loc("Player is already disconnected."));
             return;
          }
          var _loc5_:ByteArray = new ByteArray();
          _loc5_.writeUTF("KICKED BY HOST" + (param2.length > 0 ? ": " + param2 : ""));
          _loc4_.send(MultiplayerProtocol.REJECT,HOST_PLAYER_ID,_loc5_);
-         this.systemMessage((this.isRussian ? "Игрок исключён: " : "Kicked: ") + this.playerDisplayName(_loc3_));
+         this.systemMessage((MultiplayerPageUI.loc("Kicked: ")) + this.playerDisplayName(_loc3_));
          _loc4_.close();
       }
 
@@ -996,12 +1022,12 @@ package orion.multiplayer
          var _loc3_:int = this.resolvePlayerId(param1);
          if(_loc3_ <= 0)
          {
-            this.systemMessage(this.isRussian ? "Игрок не найден." : "Player not found.");
+            this.systemMessage(MultiplayerPageUI.loc("Player not found."));
             return;
          }
          if(_loc3_ == HOST_PLAYER_ID)
          {
-            this.systemMessage(this.isRussian ? "Хост не может забанить себя." : "The host cannot ban itself.");
+            this.systemMessage(MultiplayerPageUI.loc("The host cannot ban itself."));
             return;
          }
          var _loc4_:NetworkConnection = this._idConnections[_loc3_] as NetworkConnection;
@@ -1016,7 +1042,7 @@ package orion.multiplayer
             _loc4_.send(MultiplayerProtocol.REJECT,HOST_PLAYER_ID,_loc5_);
             _loc4_.close();
          }
-         this.systemMessage((this.isRussian ? "Игрок заблокирован: " : "Banned: ") + pName + (pIp.length > 0 ? " [" + pIp + "]" : ""));
+         this.systemMessage((MultiplayerPageUI.loc("Banned: ")) + pName + (pIp.length > 0 ? " [" + pIp + "]" : ""));
          this.playersChangedSignal.dispatch(this.playerCount);
       }
 
@@ -1045,11 +1071,11 @@ package orion.multiplayer
          if(removed)
          {
             this.saveBlacklist();
-            this.systemMessage((this.isRussian ? "Разблокирован: " : "Unbanned: ") + param1);
+            this.systemMessage((MultiplayerPageUI.loc("Unbanned: ")) + param1);
          }
          else
          {
-            this.systemMessage((this.isRussian ? "Запись не найдена в чёрном списке: " : "Not found in blacklist: ") + param1);
+            this.systemMessage((MultiplayerPageUI.loc("Not found in blacklist: ")) + param1);
          }
       }
 
@@ -1188,31 +1214,31 @@ package orion.multiplayer
       {
          if(!this._gameReady || Context.game == null)
          {
-            this.systemMessage(this.isRussian ? "Команда /give доступна после запуска игры." : "/give is available after the game starts.");
+            this.systemMessage(MultiplayerPageUI.loc("/give is available after the game starts."));
             return;
          }
          var _loc4_:int = this.resolvePlayerId(param1);
          var _loc5_:Item = this.resolveItem(param2);
          if(_loc4_ <= 0)
          {
-            this.systemMessage(this.isRussian ? "Игрок не найден." : "Player not found.");
+            this.systemMessage(MultiplayerPageUI.loc("Player not found."));
             return;
          }
          if(_loc5_ == null)
          {
-            this.systemMessage(this.isRussian ? "Предмет не найден. Используйте ID предмета." : "Item not found. Use an item ID.");
+            this.systemMessage(MultiplayerPageUI.loc("Item not found. Use an item ID."));
             return;
          }
          if(param3 <= 0)
          {
-            this.systemMessage(this.isRussian ? "Количество должно быть больше нуля." : "Count must be greater than zero.");
+            this.systemMessage(MultiplayerPageUI.loc("Count must be greater than zero."));
             return;
          }
          param3 = Math.min(param3,9999);
          var _loc6_:CharacterInventory = this.inventoryForPlayer(_loc4_);
          if(_loc6_ == null)
          {
-            this.systemMessage(this.isRussian ? "Инвентарь игрока недоступен." : "Player inventory is unavailable.");
+            this.systemMessage(MultiplayerPageUI.loc("Player inventory is unavailable."));
             return;
          }
          var _loc7_:int = 0;
@@ -1234,29 +1260,29 @@ package orion.multiplayer
          }
          if(_loc7_ == 0)
          {
-            this.systemMessage(this.isRussian ? "В инвентаре нет места." : "There is no inventory space.");
+            this.systemMessage(MultiplayerPageUI.loc("There is no inventory space."));
             return;
          }
          this.sendInventorySync(_loc4_);
-         this.systemMessage((this.isRussian ? "Выдано: " : "Given: ") + _loc7_ + " x " + this.itemDisplayName(_loc5_) + " -> " + this.playerDisplayName(_loc4_));
+         this.systemMessage((MultiplayerPageUI.loc("Given: ")) + _loc7_ + " x " + this.itemDisplayName(_loc5_) + " -> " + this.playerDisplayName(_loc4_));
       }
 
       private function commandXp(param1:String, param2:int) : void
       {
          if(!this._gameReady || Context.world == null)
          {
-            this.systemMessage(this.isRussian ? "Команда /xp доступна после запуска игры." : "/xp is available after the game starts.");
+            this.systemMessage(MultiplayerPageUI.loc("/xp is available after the game starts."));
             return;
          }
          var _loc3_:int = this.resolvePlayerId(param1);
          if(_loc3_ <= 0)
          {
-            this.systemMessage(this.isRussian ? "Игрок не найден." : "Player not found.");
+            this.systemMessage(MultiplayerPageUI.loc("Player not found."));
             return;
          }
          if(param2 <= 0)
          {
-            this.systemMessage(this.isRussian ? "Количество опыта должно быть больше нуля." : "XP amount must be greater than zero.");
+            this.systemMessage(MultiplayerPageUI.loc("XP amount must be greater than zero."));
             return;
          }
          param2 = Math.min(param2,100000000);
@@ -1270,7 +1296,7 @@ package orion.multiplayer
             var _loc5_:RemotePlayerEntity = this._remotePlayers[_loc3_] as RemotePlayerEntity;
             if(_loc4_ == null || _loc5_ == null)
             {
-               this.systemMessage(this.isRussian ? "Игрок недоступен." : "Player is unavailable.");
+               this.systemMessage(MultiplayerPageUI.loc("Player is unavailable."));
                return;
             }
             var _loc6_:Object = this._profiles[_loc3_];
@@ -1284,25 +1310,25 @@ package orion.multiplayer
             _loc7_.writeInt(param2);
             _loc4_.send(MultiplayerProtocol.ADMIN_XP,HOST_PLAYER_ID,_loc7_);
          }
-         this.systemMessage((this.isRussian ? "Выдан опыт: " : "XP granted: ") + param2 + " -> " + this.playerDisplayName(_loc3_));
+         this.systemMessage((MultiplayerPageUI.loc("XP granted: ")) + param2 + " -> " + this.playerDisplayName(_loc3_));
       }
 
       private function commandLevel(param1:String, param2:String) : void
       {
          if(!this._gameReady || Context.world == null)
          {
-            this.systemMessage(this.isRussian ? "Команда /level доступна после запуска игры." : "/level is available after the game starts.");
+            this.systemMessage(MultiplayerPageUI.loc("/level is available after the game starts."));
             return;
          }
          var _loc3_:int = this.resolvePlayerId(param1);
          if(_loc3_ <= 0)
          {
-            this.systemMessage(this.isRussian ? "Игрок не найден." : "Player not found.");
+            this.systemMessage(MultiplayerPageUI.loc("Player not found."));
             return;
          }
          if(param2 == null || param2.length == 0 || isNaN(Number(param2)))
          {
-            this.systemMessage(this.isRussian ? "Укажите уровень числом, например 20, +5 или -3." : "Enter a level, for example 20, +5 or -3.");
+            this.systemMessage(MultiplayerPageUI.loc("Enter a level, for example 20, +5 or -3."));
             return;
          }
          if(_loc3_ == HOST_PLAYER_ID)
@@ -1329,7 +1355,7 @@ package orion.multiplayer
             var _loc10_:RemotePlayerEntity = this._remotePlayers[_loc3_] as RemotePlayerEntity;
             if(_loc9_ == null || _loc10_ == null)
             {
-               this.systemMessage(this.isRussian ? "Игрок недоступен." : "Player is unavailable.");
+               this.systemMessage(MultiplayerPageUI.loc("Player is unavailable."));
                return;
             }
             _loc5_ = this._profiles[_loc3_];
@@ -1343,7 +1369,7 @@ package orion.multiplayer
             _loc11_.writeInt(_loc8_);
             _loc9_.send(MultiplayerProtocol.ADMIN_LEVEL,HOST_PLAYER_ID,_loc11_);
          }
-         this.systemMessage((this.isRussian ? "Уровень установлен: " : "Level set: ") + _loc7_ + " -> " + this.playerDisplayName(_loc3_));
+         this.systemMessage((MultiplayerPageUI.loc("Level set: ")) + _loc7_ + " -> " + this.playerDisplayName(_loc3_));
       }
 
       private function resolvePlayerId(param1:String) : int
@@ -1411,17 +1437,17 @@ package orion.multiplayer
       private function playerDisplayName(param1:int) : String
       {
          var _loc2_:Object = this._profiles[param1];
-         return (_loc2_ != null && _loc2_.name != null ? String(_loc2_.name) : "Player") + " (#" + param1 + ")";
+         return (_loc2_ != null && _loc2_.name != null ? String(_loc2_.name) : MultiplayerPageUI.loc("Player")) + " (#" + param1 + ")";
       }
 
       private function itemDisplayName(param1:Item) : String
       {
-         return param1.name != null && param1.name.length > 0 ? param1.name : "item #" + param1.id;
+         return param1.name != null && param1.name.length > 0 ? param1.name : MultiplayerPageUI.loc("item #") + param1.id;
       }
 
       private function getSystemPrefix() : String
       {
-         var lang:String = Context.app != null && Context.app._choosedLanguage != null ? Context.app._choosedLanguage : "en";
+         var lang:String = MultiplayerPageUI.language;
          if(lang == "ru")
          {
             return "[Система] ";
@@ -1481,6 +1507,7 @@ package orion.multiplayer
 
       private function systemMessage(param1:String) : void
       {
+         param1 = MultiplayerPageUI.commandHint(MultiplayerPageUI.loc(param1));
          if(this._commandReplyConnection != null)
          {
             var reply:ByteArray = new ByteArray();
@@ -1500,7 +1527,7 @@ package orion.multiplayer
       {
          var prof:Object = this._profiles[this._localPlayerId];
          var nick:String = prof != null && prof.name != null ? String(prof.name).replace(/^\s+|\s+$/g,"") : "";
-         return nick.length > 0 ? nick : "Player";
+         return nick.length > 0 ? nick : MultiplayerPageUI.loc("Player");
       }
 
       public function get mode() : int
@@ -1550,7 +1577,7 @@ package orion.multiplayer
             _loc2_.writeBoolean(param1);
             this._client.send(MultiplayerProtocol.REQUEST_PVP_STATE,this._localPlayerId,_loc2_);
          }
-         this.systemMessage(this.isRussian ? "PvP " + (param1 ? "включён." : "выключен.") : "PvP " + (param1 ? "enabled." : "disabled."));
+         this.systemMessage(MultiplayerPageUI.loc(param1 ? "PvP enabled." : "PvP disabled."));
       }
 
       public function playerPvpEnabled(param1:int) : Boolean
@@ -1796,6 +1823,7 @@ package orion.multiplayer
          this._connectionIds = new Dictionary(true);
          this._idConnections = new Dictionary();
          this._profiles = new Dictionary();
+         this._offeredProfiles = new Dictionary();
          this._pvpPlayers = new Dictionary();
          this._remotePlayers = new Dictionary();
          this._creaturesById = new Dictionary();
@@ -2318,6 +2346,8 @@ package orion.multiplayer
             this.rejectConnection(param1,"PROTOCOL VERSION MISMATCH");
             return;
          }
+         if(param2.type != MultiplayerProtocol.HELLO && (!param1.authenticated || this._connectionIds[param1] == null)) throw new Error("HELLO_REQUIRED");
+         if(param2.type >= MultiplayerProtocol.PLAYER_INPUT && param2.type <= MultiplayerProtocol.REQUEST_BEGIN_DESTROY && param2.type != MultiplayerProtocol.PING && param2.type != MultiplayerProtocol.PONG && !param1.worldReady) throw new Error("WORLD_NOT_READY");
          switch(param2.type)
          {
             case MultiplayerProtocol.COMMAND_REQUEST:
@@ -2338,7 +2368,10 @@ package orion.multiplayer
                this._server.broadcast(MultiplayerProtocol.TYPING_STATE,stpId,stout,param1);
                break;
             case MultiplayerProtocol.CHAT:
+               if(this._connectionIds[param1] == null) throw new Error("HELLO_REQUIRED");
                var smsg:String = param2.payload.readUTF();
+               if(smsg.length == 0 || smsg.length > MultiplayerProtocol.CHAT_LENGTH || param2.payload.bytesAvailable != 0) throw new Error("INVALID_CHAT");
+               smsg = this.playerDisplayName(int(this._connectionIds[param1])) + ": " + smsg.replace(/[\x00-\x1f\x7f]/g," ");
                this.chatSignal.dispatch(smsg);
                var out:ByteArray = new ByteArray();
                out.writeUTF(smsg);
@@ -2418,11 +2451,17 @@ package orion.multiplayer
          var _loc2_:String = null;
          var _loc3_:Object = null;
          var _loc4_:int = 0;
+         if(param1.authenticated || this._connectionIds[param1] != null || this.playerCount >= MultiplayerProtocol.MAX_PLAYERS)
+         {
+            this.rejectConnection(param1,"LOBBY FULL OR DUPLICATE HELLO");
+            return;
+         }
          try
          {
             _loc1_ = param2.payload.readUTF();
             _loc2_ = param2.payload.readUTF();
-            _loc3_ = param2.payload.readObject();
+            _loc3_ = RemotePlayerEntity.safeProfile(MultiplayerProtocol.readData(param2.payload),true);
+            if(param2.payload.bytesAvailable != 0) throw new Error("TRAILING_HELLO_DATA");
          }
          catch(e:Error)
          {
@@ -2452,7 +2491,19 @@ package orion.multiplayer
             this.systemMessage(this.getBannedRejectedText() + clientNick + (clientIp.length > 0 ? " [" + clientIp + "]" : ""));
             return;
          }
+         for each(var existingProfile:Object in this._profiles)
+         {
+            if(existingProfile != null && String(existingProfile.name).toLowerCase() == clientNick.toLowerCase())
+            {
+               this.rejectConnection(param1,"NICKNAME ALREADY IN USE");
+               return;
+            }
+         }
+         if(this._nextPlayerId >= 1000) { this.rejectConnection(param1,"RESTART LOBBY TO ACCEPT MORE PLAYERS"); return; }
          _loc4_ = this._nextPlayerId++;
+         this._offeredProfiles[_loc4_] = _loc3_;
+         _loc3_ = RemotePlayerEntity.safeProfile(_loc3_,false);
+         param1.authenticated = true;
          this._connectionIds[param1] = _loc4_;
          this._idConnections[_loc4_] = param1;
          this._profiles[_loc4_] = _loc3_;
@@ -2472,6 +2523,7 @@ package orion.multiplayer
          }
          this.playersChangedSignal.dispatch(this.playerCount);
          this.setStatus("PLAYER " + _loc4_ + " CONNECTED");
+         this.systemMessage((MultiplayerPageUI.loc("Host approval for character import: /importprofile ")) + _loc4_);
       }
 
       private function rejectConnection(param1:NetworkConnection, param2:String) : void
@@ -2485,10 +2537,9 @@ package orion.multiplayer
       private function handleWorldReady(param1:NetworkConnection) : void
       {
          var _loc2_:Object = this._connectionIds[param1];
-         if(_loc2_ == null)
-         {
-            return;
-         }
+         if(_loc2_ == null || !this._gameReady || !param1.worldPending || param1.worldReady) throw new Error("UNEXPECTED_WORLD_READY");
+         param1.worldPending = false;
+         param1.worldReady = true;
          this.broadcastAllInventoryStates();
       }
 
@@ -2503,6 +2554,11 @@ package orion.multiplayer
          delete this._connectionIds[param1];
          delete this._idConnections[_loc3_];
          delete this._profiles[_loc3_];
+         delete this._offeredProfiles[_loc3_];
+         delete this._lastShootTimes[_loc3_];
+         delete this._lastConsumeTimes[_loc3_];
+         delete this._lastAttackTimes[_loc3_];
+         delete this._destroySessions[_loc3_];
          delete this._pvpPlayers[_loc3_];
          delete this._operatorPlayers[_loc3_];
          delete this._lastCommandTimes[_loc3_];
@@ -2530,7 +2586,7 @@ package orion.multiplayer
          var _loc1_:ByteArray = new ByteArray();
          _loc1_.writeUTF(GameInfo.VERSION);
          _loc1_.writeUTF(MultiplayerProtocol.MOD_VERSION);
-         _loc1_.writeObject(this.getLocalProfile());
+         MultiplayerProtocol.writeData(_loc1_,RemotePlayerEntity.safeProfile(this.getLocalProfile(),true));
          this._client.send(MultiplayerProtocol.HELLO,0,_loc1_);
          this.setStatus("CONNECTED - HANDSHAKE");
       }
@@ -2554,7 +2610,7 @@ package orion.multiplayer
                this.playersChangedSignal.dispatch(this.playerCount);
                if(operatorId == this._localPlayerId)
                {
-                  this.systemMessage(this.isRussian ? (operatorEnabled ? "Вам выданы права оператора. /help" : "Права оператора сняты.") : (operatorEnabled ? "You are now an operator. /help" : "Operator permission removed."));
+                  this.systemMessage(MultiplayerPageUI.loc(operatorEnabled ? "You are now an operator. /help" : "Operator permission removed."));
                }
                break;
             case MultiplayerProtocol.ADMIN_TELEPORT:
@@ -2589,7 +2645,7 @@ package orion.multiplayer
                if(rxId == this._localPlayerId)
                {
                   this.xrayEnabled = rxOn;
-                  this.systemMessage(this.isRussian ? (rxOn ? "Вам выдан X-Ray!" : "Хост отключил вам X-Ray.") : (rxOn ? "X-Ray enabled for you!" : "X-Ray disabled for you."));
+                  this.systemMessage(MultiplayerPageUI.loc(rxOn ? "X-Ray enabled for you!" : "X-Ray disabled for you."));
                }
                break;
             case MultiplayerProtocol.CHAT:
@@ -2621,8 +2677,10 @@ package orion.multiplayer
                }
                break;
             case MultiplayerProtocol.WELCOME:
+               if(this._localPlayerId != 0) throw new Error("DUPLICATE_WELCOME");
                this._localPlayerId = param1.payload.readInt();
-               param1.payload.readInt();
+               if(this._localPlayerId < 2 || this._localPlayerId >= 1000 || param1.payload.readInt() != HOST_PLAYER_ID) throw new Error("INVALID_PLAYER_ID");
+               this._client.connection.authenticated = true;
                this._profiles[this._localPlayerId] = this.getLocalProfile();
                if(this._pvpPlayers[this._localPlayerId] == null)
                {
@@ -2702,6 +2760,7 @@ package orion.multiplayer
          param1.position = 0;
          param1.readBytes(_loc2_,0,param1.length);
          _loc2_.position = 0;
+         if(this._gameReady || this.clientProfile == null) throw new Error("UNEXPECTED_WORLD_INIT");
          this.setStatus("WORLD RECEIVED");
          Context.app.startMultiplayerClientGame(_loc2_);
       }
@@ -2709,7 +2768,9 @@ package orion.multiplayer
       private function handlePlayerJoin(param1:ByteArray) : void
       {
          var _loc2_:int = param1.readInt();
-         var _loc3_:Object = param1.readObject();
+         if(_loc2_ < 1 || _loc2_ >= 1000) throw new Error("INVALID_PLAYER_ID");
+         var _loc3_:Object = RemotePlayerEntity.safeProfile(MultiplayerProtocol.readData(param1),true);
+         if(param1.bytesAvailable != 0) throw new Error("TRAILING_PROFILE_DATA");
          this._profiles[_loc2_] = _loc3_;
          if(this._pvpPlayers[_loc2_] == null)
          {
@@ -2752,6 +2813,8 @@ package orion.multiplayer
          var _loc2_:ByteArray = new ByteArray();
          Context.game.saveWorld(_loc2_);
          _loc2_.position = 0;
+         param1.worldReady = false;
+         param1.worldPending = true;
          param1.send(MultiplayerProtocol.WORLD_INIT,HOST_PLAYER_ID,_loc2_);
       }
 
@@ -2774,7 +2837,7 @@ package orion.multiplayer
       {
          var _loc4_:ByteArray = new ByteArray();
          _loc4_.writeInt(param2);
-         _loc4_.writeObject(param3);
+         MultiplayerProtocol.writeData(_loc4_,RemotePlayerEntity.safeProfile(param3,true));
          param1.send(MultiplayerProtocol.PLAYER_JOIN,HOST_PLAYER_ID,_loc4_);
       }
 
@@ -2786,7 +2849,7 @@ package orion.multiplayer
          }
          var _loc4_:ByteArray = new ByteArray();
          _loc4_.writeInt(param1);
-         _loc4_.writeObject(param2);
+         MultiplayerProtocol.writeData(_loc4_,RemotePlayerEntity.safeProfile(param2,true));
          this._server.broadcast(MultiplayerProtocol.PLAYER_JOIN,HOST_PLAYER_ID,_loc4_,param3);
       }
 
@@ -3015,11 +3078,17 @@ package orion.multiplayer
          {
             return;
          }
-         Context.world.gameTime = param1.readInt();
-         Context.world.day = param1.readInt();
-         Context.world.month = param1.readInt();
-         Context.world.year = param1.readInt();
+         var snapshotTime:int = param1.readInt();
+         var snapshotDay:int = param1.readInt();
+         var snapshotMonth:int = param1.readInt();
+         var snapshotYear:int = param1.readInt();
+         if(snapshotTime < 0 || snapshotTime > 2000000000 || snapshotDay < 0 || snapshotDay > 1000000 || snapshotMonth < 0 || snapshotMonth > 1000000 || snapshotYear < 0 || snapshotYear > 1000000) throw new Error("INVALID_SNAPSHOT_DATE");
+         Context.world.gameTime = snapshotTime;
+         Context.world.day = snapshotDay;
+         Context.world.month = snapshotMonth;
+         Context.world.year = snapshotYear;
          var _loc2_:int = param1.readInt();
+         if(_loc2_ < 1 || _loc2_ > MultiplayerProtocol.MAX_PLAYERS) throw new Error("INVALID_SNAPSHOT_PLAYER_COUNT");
          var _loc3_:int = 0;
          var _loc4_:int = 0;
          var _loc5_:Number = Number(NaN);
@@ -3035,9 +3104,12 @@ package orion.multiplayer
          var _loc15_:Boolean = false;
          var _loc16_:int = 0;
          var _loc17_:RemotePlayerEntity = null;
+         var seenSnapshotPlayers:Dictionary = new Dictionary();
          while(_loc3_ < _loc2_)
          {
             _loc4_ = param1.readInt();
+            if(_loc4_ < 1 || _loc4_ >= 1000 || seenSnapshotPlayers[_loc4_] === true || _loc4_ != this._localPlayerId && this._profiles[_loc4_] == null) throw new Error("INVALID_SNAPSHOT_PLAYER_ID");
+            seenSnapshotPlayers[_loc4_] = true;
             _loc5_ = param1.readDouble();
             _loc6_ = param1.readDouble();
             _loc7_ = param1.readDouble();
@@ -3050,6 +3122,7 @@ package orion.multiplayer
             _loc14_ = param1.readInt();
             _loc15_ = param1.readBoolean();
             _loc16_ = param1.readInt();
+            if(!isFinite(_loc5_) || !isFinite(_loc6_) || !isFinite(_loc7_) || !isFinite(_loc8_) || !isFinite(_loc12_) || !isFinite(_loc13_) || Math.abs(_loc5_) > 1000000000 || Math.abs(_loc6_) > 1000000000 || Math.abs(_loc7_) > 10000 || Math.abs(_loc8_) > 10000 || (_loc9_ != -1 && _loc9_ != 1) || _loc10_ < 0 || _loc10_ > 255 || _loc11_ < 0 || _loc11_ > 255 || Math.abs(_loc12_) > 360 || Math.abs(_loc13_) > 360 || _loc14_ < 0 || _loc14_ > 10000000 || _loc16_ < 0 || _loc16_ >= CharacterInventory.ITEMS_COUNT) throw new Error("INVALID_SNAPSHOT_PLAYER_STATE");
             var _locPlayerTarget_:CharacterEntity = null;
             if(_loc4_ == this._localPlayerId)
             {
@@ -3073,6 +3146,7 @@ package orion.multiplayer
             _loc3_++;
          }
          var _loc18_:int = param1.readInt();
+         if(_loc18_ < 0 || _loc18_ > 4096) throw new Error("INVALID_SNAPSHOT_CREATURE_COUNT");
          _loc3_ = 0;
          while(_loc3_ < _loc18_)
          {
@@ -3084,6 +3158,7 @@ package orion.multiplayer
             _loc9_ = param1.readInt();
             _loc14_ = param1.readInt();
             _loc15_ = param1.readBoolean();
+            if(_loc4_ < 1000 || _loc4_ > 2000000000 || !isFinite(_loc5_) || !isFinite(_loc6_) || !isFinite(_loc7_) || !isFinite(_loc8_) || Math.abs(_loc5_) > 1000000000 || Math.abs(_loc6_) > 1000000000 || Math.abs(_loc7_) > 10000 || Math.abs(_loc8_) > 10000 || (_loc9_ != -1 && _loc9_ != 1) || _loc14_ < 0 || _loc14_ > 10000000) throw new Error("INVALID_SNAPSHOT_CREATURE_STATE");
             var _loc19_:CreatureEntity = this._creaturesById[_loc4_] as CreatureEntity;
             if(_loc19_ != null)
             {
@@ -3096,6 +3171,7 @@ package orion.multiplayer
             }
             _loc3_++;
          }
+         if(param1.bytesAvailable != 0) throw new Error("TRAILING_SNAPSHOT_DATA");
       }
 
       private function readPlayerVisualState(param1:ByteArray, param2:CharacterEntity) : void
@@ -3104,6 +3180,7 @@ package orion.multiplayer
          var _loc4_:int = param1.readInt();
          var _loc5_:int = param1.readInt();
          var _loc6_:int = param1.readInt();
+         if(_loc4_ < 0 || _loc4_ > 4 || _loc5_ < 0 || _loc5_ > 4 || _loc6_ < 0 || _loc6_ > 4) throw new Error("INVALID_PLAYER_VISUAL_STATE");
          var _loc7_:Boolean = false;
          if(param2 != null)
          {
@@ -3118,12 +3195,14 @@ package orion.multiplayer
             }
          }
          var _loc8_:int = param1.readInt();
+         if(_loc8_ < 0 || _loc8_ > Buff.BUFFS.length) throw new Error("INVALID_PLAYER_BUFF_COUNT");
          var _loc9_:Object = {};
          var _loc10_:int = 0;
          while(_loc10_ < _loc8_)
          {
             var _loc11_:int = param1.readInt();
             var _loc12_:int = param1.readInt();
+            if(_loc11_ < 0 || _loc11_ >= Buff.BUFFS.length || Buff.BUFFS[_loc11_] == null || _loc12_ < 0 || _loc12_ != int.MAX_VALUE && _loc12_ > 86400000 || _loc9_[_loc11_] !== undefined) throw new Error("INVALID_PLAYER_BUFF");
             _loc9_[_loc11_] = _loc12_;
             if(param2 != null && _loc11_ >= 0 && _loc11_ < Buff.BUFFS.length && Buff.BUFFS[_loc11_] != null)
             {
@@ -3325,12 +3404,17 @@ package orion.multiplayer
          _loc5_ = param1.readInt();
          _loc6_ = param1.readInt();
          _loc7_ = param1.readInt();
+         if(param1.bytesAvailable != 0 || _loc1_ < 1000 || _loc1_ > 2000000000 || !isFinite(_loc3_) || !isFinite(_loc4_) || Math.abs(_loc3_) > 1000000000 || Math.abs(_loc4_) > 1000000000 || _loc5_ < Experience.MIN_LEVEL || _loc5_ > Experience.MAX_LEVEL || _loc6_ < 0 || _loc6_ > 10000000 || (_loc7_ != -1 && _loc7_ != 1))
+         {
+            throw new Error("INVALID_CREATURE_STATE");
+         }
          if(this._creaturesById[_loc1_] != null)
          {
             return;
          }
          try
          {
+            if(!NetworkConnection.isAllowedCreatureClass(_loc2_)) throw new Error("INVALID_CREATURE_CLASS");
             _loc8_ = getDefinitionByName(_loc2_) as Class;
             _loc9_ = new _loc8_(_loc3_,_loc4_) as CreatureEntity;
             if(_loc9_ == null)
@@ -3703,7 +3787,7 @@ package orion.multiplayer
             return;
          }
          var _loc4_:ItemStack = ItemStack.load(param2);
-         if(_loc4_ == null || _loc4_.item == null || _loc4_.count <= 0)
+         if(_loc4_ == null || _loc4_.item == null || !RemotePlayerEntity.validStackData(_loc4_.item.id,_loc4_.itemData,_loc4_.count))
          {
             return;
          }
@@ -3724,7 +3808,8 @@ package orion.multiplayer
             return;
          }
          var _loc7_:ItemStack = new ItemStack(_loc5_.item,_loc5_.itemData,_loc4_.count);
-         _loc3_.inventory.remove(_loc5_.item,_loc4_.count);
+         _loc5_.count -= _loc4_.count;
+         if(_loc5_.count == 0) _loc3_.inventory.items[_loc6_] = null;
          Context.world.entitiesOnGround.push(new ItemEntity(_loc3_.center.x,_loc3_.center.y,_loc7_,ItemEntity.DROP_ACCELERATION_TYPE,_loc3_.direction));
          this._dynamicDirty = true;
          this.sendInventorySync(_loc3_.networkPlayerId);
@@ -3739,7 +3824,7 @@ package orion.multiplayer
          }
          var _loc4_:Number = param2.readDouble();
          var _loc5_:Number = param2.readDouble();
-         if(isNaN(_loc4_) || isNaN(_loc5_))
+         if(!isFinite(_loc4_) || !isFinite(_loc5_) || Math.abs(_loc4_) > 1000000 || Math.abs(_loc5_) > 1000000)
          {
             return;
          }
@@ -3908,12 +3993,13 @@ package orion.multiplayer
          _loc6_ = param1.readDouble();
          _loc7_ = param1.readDouble();
          _loc8_ = param1.readDouble();
-         if(_loc3_ < 0 || _loc3_ >= Item.ITEMS.length || !(Item.ITEMS[_loc3_] is ArrowItem))
+         if(param1.bytesAvailable != 0 || this._profiles[_loc2_] == null || !isFinite(_loc4_) || Math.abs(_loc4_) > 1000000 || !isFinite(_loc5_) || !isFinite(_loc6_) || !isFinite(_loc7_) || !isFinite(_loc8_) || Math.abs(_loc5_) > 1000000000 || Math.abs(_loc6_) > 1000000000 || Math.abs(_loc7_) > 1000000 || Math.abs(_loc8_) > 1000000 || _loc3_ < 0 || _loc3_ >= Item.ITEMS.length || !(Item.ITEMS[_loc3_] is ArrowItem))
          {
             return;
          }
          try
          {
+            if(!NetworkConnection.isAllowedProjectileClass(_loc1_)) throw new Error("INVALID_PROJECTILE_CLASS");
             _loc9_ = getDefinitionByName(_loc1_) as Class;
             _loc10_ = new _loc9_(_loc5_,_loc6_,_loc4_,Item.ITEMS[_loc3_]) as ProjectileEntity;
             if(_loc10_ == null)
@@ -3994,7 +4080,7 @@ package orion.multiplayer
          if(_loc1_ - this._lastPvpBlockedNotice > 3500)
          {
             this._lastPvpBlockedNotice = _loc1_;
-            this.systemMessage(this.isRussian ? "[PvP] Урон заблокирован: для боя ОБА игрока должны включить PvP!" : "[PvP] Attack blocked: BOTH players must have PvP enabled!");
+            this.systemMessage(MultiplayerPageUI.loc("[PvP] Attack blocked: BOTH players must have PvP enabled!"));
          }
       }
 
@@ -4009,8 +4095,8 @@ package orion.multiplayer
          var _loc5_:Boolean = param2.readBoolean();
          this._pvpPlayers[_loc4_] = _loc5_;
          this.broadcastPvpState(_loc4_,_loc5_);
-         var _locNick_:String = this.playerNick(_loc4_);
-         this.systemMessage((this.isRussian ? "[PvP] Игрок " : "[PvP] Player ") + _locNick_ + (this.isRussian ? (_loc5_ ? ": PvP ВКЛЮЧЁН (готов к бою)" : ": PvP ВЫКЛЮЧЕН (мирный)") : (_loc5_ ? ": PvP ON" : ": PvP OFF")));
+         var _locNick_:String = this.playerDisplayName(_loc4_);
+         this.systemMessage(MultiplayerPageUI.loc("[PvP] Player ") + _locNick_ + ": " + MultiplayerPageUI.loc(_loc5_ ? "PvP enabled." : "PvP disabled."));
       }
 
       private function handleAttack(param1:NetworkConnection, param2:ByteArray) : void
@@ -4196,7 +4282,7 @@ package orion.multiplayer
          _loc2_.save(_loc5_);
          var _loc6_:ByteArray = new ByteArray();
          _loc6_.writeInt(param1);
-         _loc6_.writeObject(_loc5_);
+         MultiplayerProtocol.writeData(_loc6_,_loc5_);
          _loc6_.writeInt(_loc3_);
          this._server.broadcast(MultiplayerProtocol.INVENTORY_SYNC,HOST_PLAYER_ID,_loc6_);
       }
@@ -4222,8 +4308,9 @@ package orion.multiplayer
             return;
          }
          var _loc2_:int = param1.readInt();
-         var _loc3_:Object = param1.readObject();
+         var _loc3_:Object = RemotePlayerEntity.safeInventory(MultiplayerProtocol.readData(param1));
          var _loc4_:int = param1.readInt();
+         if(_loc4_ < 0 || _loc4_ >= CharacterInventory.ITEMS_COUNT || param1.bytesAvailable != 0) throw new Error("INVALID_INVENTORY_SYNC");
          if(_loc2_ == this._localPlayerId)
          {
             Context.game.inventory.load(_loc3_);
@@ -4248,7 +4335,7 @@ package orion.multiplayer
          var _loc1_:Object = new Object();
          Context.game.inventory.save(_loc1_);
          var _loc2_:ByteArray = new ByteArray();
-         _loc2_.writeObject(_loc1_);
+         MultiplayerProtocol.writeData(_loc2_,_loc1_);
          _loc2_.writeInt(Context.game.controller.selectedItemIndex);
          this._client.send(MultiplayerProtocol.REQUEST_INVENTORY_LAYOUT,this._localPlayerId,_loc2_);
       }
@@ -4428,7 +4515,7 @@ package orion.multiplayer
          _loc3_.writeInt(param1.x);
          _loc3_.writeInt(param1.y);
          _loc3_.writeInt(param1.type);
-         _loc3_.writeObject(_loc2_);
+         MultiplayerProtocol.writeData(_loc3_,_loc2_);
          _loc3_.writeInt(Context.game.controller.selectedItemIndex);
          var _loc4_:Vector.<ItemStack> = this.getTileInventoryItems(param1);
          _loc3_.writeInt(_loc4_.length);
@@ -4466,7 +4553,7 @@ package orion.multiplayer
             _loc2_ = param2.readInt();
             _loc3_ = param2.readInt();
             _loc4_ = param2.readInt();
-            _loc5_ = param2.readObject();
+            _loc5_ = RemotePlayerEntity.safeInventory(MultiplayerProtocol.readData(param2));
             _loc6_ = param2.readInt();
             _loc7_ = param2.readInt();
          }
@@ -4512,7 +4599,7 @@ package orion.multiplayer
             this.sendInventorySync(_loc1_.networkPlayerId);
             return;
          }
-         if(!this.validItemVector(_loc10_) || !this.validTileInventoryLayout(_loc8_,_loc14_,_loc10_))
+         if(param2.bytesAvailable != 0 || !this.validItemVector(_loc10_) || !this.validTileInventoryLayout(_loc8_,_loc14_,_loc10_))
          {
             this.sendInventorySync(_loc1_.networkPlayerId);
             this._dynamicDirty = true;
@@ -4554,7 +4641,7 @@ package orion.multiplayer
          _loc3_ = 0;
          try
          {
-            _loc2_ = param2.readObject();
+            _loc2_ = RemotePlayerEntity.safeInventory(MultiplayerProtocol.readData(param2));
             _loc3_ = param2.readInt();
          }
          catch(e:Error)
@@ -4572,7 +4659,7 @@ package orion.multiplayer
             this.sendInventorySync(_loc1_.networkPlayerId);
             return;
          }
-         if(_loc3_ < 0 || _loc3_ >= CharacterInventory.ITEMS_COUNT || !this.validInventorySlotTypes(_loc4_,_loc1_.level) || !this.sameInventoryMultiset(_loc1_.inventory,_loc4_))
+         if(_loc3_ < 0 || _loc3_ >= CharacterInventory.ITEMS_COUNT || param2.bytesAvailable != 0 || !this.validInventoryStacks(_loc4_) || !this.validInventorySlotTypes(_loc4_,_loc1_.level) || !this.sameInventoryMultiset(_loc1_.inventory,_loc4_))
          {
             this.sendInventorySync(_loc1_.networkPlayerId);
             return;
@@ -4636,7 +4723,7 @@ package orion.multiplayer
          var _loc2_:ItemStack = null;
          for each(_loc2_ in param1)
          {
-            if(_loc2_ != null && (_loc2_.item == null || _loc2_.count <= 0))
+            if(_loc2_ != null && (_loc2_.item == null || !RemotePlayerEntity.validStackData(_loc2_.item.id,_loc2_.itemData,_loc2_.count)))
             {
                return false;
             }
@@ -4649,14 +4736,14 @@ package orion.multiplayer
          var _loc3_:String = null;
          for(_loc3_ in param1)
          {
-            if(param2[_loc3_] === undefined || int(param2[_loc3_]) != int(param1[_loc3_]))
+            if(param2[_loc3_] === undefined || Number(param2[_loc3_]) != Number(param1[_loc3_]))
             {
                return false;
             }
          }
          for(_loc3_ in param2)
          {
-            if(param1[_loc3_] === undefined || int(param1[_loc3_]) != int(param2[_loc3_]))
+            if(param1[_loc3_] === undefined || Number(param1[_loc3_]) != Number(param2[_loc3_]))
             {
                return false;
             }
@@ -4692,7 +4779,9 @@ package orion.multiplayer
                {
                   param1[_loc4_] = 0;
                }
-               param1[_loc4_] = int(param1[_loc4_]) + _loc3_.count;
+               if(!RemotePlayerEntity.validStackData(_loc3_.item.id,_loc3_.itemData,_loc3_.count)) throw new Error("INVALID_STACK");
+               param1[_loc4_] = Number(param1[_loc4_]) + _loc3_.count;
+               if(Number(param1[_loc4_]) > 2147483647) throw new Error("INVENTORY_TOTAL_LIMIT");
             }
          }
       }
@@ -5043,6 +5132,7 @@ package orion.multiplayer
                _loc1_.hair_color = Context.savedCustomize.hair_color;
             }
          }
+         if(_loc1_ != null) _loc1_.language = Context.app._choosedLanguage;
          return _loc1_;
       }
 

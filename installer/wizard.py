@@ -380,6 +380,10 @@ def main() -> int:
     parser.add_argument("--log", type=Path)
     parser.add_argument("--lang", choices=("ru", "en"), default="ru")
     args = parser.parse_args()
+    if (getattr(sys, "frozen", False)
+            and Path(sys.executable).name.casefold() == "uninstall.exe"
+            and not args.perform_uninstall):
+        args.uninstall = True
     result, status = {}, 0
     try:
         if args.perform_uninstall:

@@ -176,7 +176,7 @@
 +               });
 +               return;
 +            }
-+            Context.app.showConfirm(Context.app._choosedLanguage == "ru" ? "НИК НЕ УСТАНОВЛЕН" : "NO NICKNAME SET",Context.app._choosedLanguage == "ru" ? "Перед мультиплеером установи себе ник в меню Персонаж. Перейти туда?" : "Set your nickname in the Character menu before multiplayer. Go there now?",function(ok:Boolean):void
++            Context.app.showConfirm(MultiplayerPageUI.loc("NO NICKNAME SET"),MultiplayerPageUI.loc("Set your nickname in the Character menu before multiplayer. Go there now?"),function(ok:Boolean):void
 +            {
 +               if(ok)
 +               {
@@ -257,22 +257,22 @@
 +         if(this._singlePlayerLabel != null)
 +         {
 +            this._singlePlayerLabel.setFont(Fonts.ZANTROKE,26,16777215);
-+            this._singlePlayerLabel.text = ru ? "ОДИНОЧНАЯ" : "SINGLE PLAYER";
++            this._singlePlayerLabel.text = MultiplayerPageUI.loc("SINGLE PLAYER");
 +         }
 +         if(this._multiplayerLabel != null)
 +         {
 +            this._multiplayerLabel.setFont(Fonts.ZANTROKE,26,16777215);
-+            this._multiplayerLabel.text = ru ? "СЕТЕВАЯ" : "MULTIPLAYER";
++            this._multiplayerLabel.text = MultiplayerPageUI.loc("MULTIPLAYER");
 +         }
 +         if(this._characterLabel != null)
 +         {
 +            this._characterLabel.setFont(Fonts.ZANTROKE,18,16777215);
-+            this._characterLabel.text = ru ? "ПЕРСОНАЖ" : "CHARACTER";
++            this._characterLabel.text = MultiplayerPageUI.loc("CHARACTER");
 +         }
 +         if(this._exitLabel != null)
 +         {
 +            this._exitLabel.setFont(Fonts.ZANTROKE,18,16777215);
-+            this._exitLabel.text = ru ? "ВЫХОД" : "EXIT";
++            this._exitLabel.text = MultiplayerPageUI.loc("EXIT");
 +         }
 +      }
 +

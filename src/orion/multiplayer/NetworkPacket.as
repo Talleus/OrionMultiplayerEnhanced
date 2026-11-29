@@ -16,7 +16,7 @@ package orion.multiplayer
 
       public var payload:ByteArray;
 
-      public function NetworkPacket(param1:int, param2:int, param3:uint, param4:ByteArray = null, param5:uint = 1)
+      public function NetworkPacket(param1:int, param2:int, param3:uint, param4:ByteArray = null, param5:uint = 5)
       {
          super();
          this.type = param1;

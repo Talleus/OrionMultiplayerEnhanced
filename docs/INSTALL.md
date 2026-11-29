@@ -17,7 +17,7 @@ Windows 10/11 x64 and about 500 MB free including temporary files. Setup include
 Installed modified SWF SHA-256:
 
 ```text
-8e9d9fb852e2924424fdef441a552db08879468ba14dcc53c3e13a02e81a3e44
+d31e8ed243aa39a8ac2417418db8a77971d9e9f1277ab8ea0b18351a53218090
 ```
 
 The bundled archive and each extracted file are checked against the build manifest. Saves, development files, old builds, and debug backups are not bundled.

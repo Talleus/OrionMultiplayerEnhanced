@@ -4,7 +4,7 @@
  
        public function hardSavePlanet(param1:Function, param2:Function) : void
        {
-+         if(Context.multiplayer != null && Context.multiplayer.active)
++         if((Context.multiplayer != null && Context.multiplayer.active) || (Context.world != null && Context.world.player != null && Context.world.player.networkId > 1))
 +         {
 +            this.saveMultiplayerSession();
 +            if(param1 != null)
@@ -20,7 +20,7 @@
  
        public function softSavePlanet(param1:Function, param2:Function, param3:Function) : void
        {
-+         if(Context.multiplayer != null && Context.multiplayer.active)
++         if((Context.multiplayer != null && Context.multiplayer.active) || (Context.world != null && Context.world.player != null && Context.world.player.networkId > 1))
 +         {
 +            this.saveMultiplayerSession();
 +            if(param1 != null)
@@ -40,7 +40,7 @@
  
        public function hardSavePlayer(param1:Function, param2:Function) : void
        {
-+         if(Context.multiplayer != null && Context.multiplayer.active)
++         if((Context.multiplayer != null && Context.multiplayer.active) || (Context.world != null && Context.world.player != null && Context.world.player.networkId > 1))
 +         {
 +            this._app.saveCurrentProfile();
 +            if(param1 != null)
@@ -56,7 +56,7 @@
  
        public function softSavePlayer(param1:Function, param2:Function, param3:Function) : void
        {
-+         if(Context.multiplayer != null && Context.multiplayer.active)
++         if((Context.multiplayer != null && Context.multiplayer.active) || (Context.world != null && Context.world.player != null && Context.world.player.networkId > 1))
 +         {
 +            this._app.saveCurrentProfile();
 +            if(param1 != null)
@@ -76,7 +76,7 @@
  
        public function backgroundSavePlanet(param1:Function, param2:Function) : void
        {
-+         if(Context.multiplayer != null && Context.multiplayer.active)
++         if((Context.multiplayer != null && Context.multiplayer.active) || (Context.world != null && Context.world.player != null && Context.world.player.networkId > 1))
 +         {
 +            this._backgroundSaving = true;
 +            this.saveMultiplayerSession();

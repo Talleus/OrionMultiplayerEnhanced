@@ -1,14 +1,15 @@
 --- a/orion/ui/game/PauseDialogUI.as
 +++ b/orion/ui/game/PauseDialogUI.as
-@@ -1,6 +1,7 @@
+@@ -1,6 +1,8 @@
  package orion.ui.game
  {
++   import orion.ui.lobby.MultiplayerPageUI;
     import assets.Images;
 +   import flash.desktop.NativeApplication;
     import flash.display.DisplayObjectContainer;
     import flash.events.KeyboardEvent;
     import flash.events.MouseEvent;
-@@ -20,25 +21,50 @@
+@@ -20,25 +22,50 @@
  
        private var _resumeButton:ButtonUI;
  
@@ -59,16 +60,16 @@
 +         this._backgroundPanel.setSize(300,214).toCenter();
 +         this._closeButton = new ButtonUI(this._backgroundPanel,269,3).setImage(Images.BUTTON_GAME_INVENTORY_EXIT).setSize(29,28) as ButtonUI;
 +         var _loc1_:Boolean = Context.app._choosedLanguage == "ru";
-+         var _loc2_:LabelUI = new LabelUI(this._backgroundPanel,59,7).setAutoSize(false).setAlign(LabelUI.CENTER_ALIGN).setVerticalAlign(LabelUI.AUTO_VERTICAL_ALIGN).setText(_loc1_ ? "ПАУЗА" : "PAUSE").setFont(Fonts.ZANTROKE,18,16777215).addFilter(UIStyle.BLACK_STROKE_FILTER).setSize(176,24) as LabelUI;
++         var _loc2_:LabelUI = new LabelUI(this._backgroundPanel,59,7).setAutoSize(false).setAlign(LabelUI.CENTER_ALIGN).setVerticalAlign(LabelUI.AUTO_VERTICAL_ALIGN).setText(MultiplayerPageUI.loc("PAUSE")).setFont(Fonts.ZANTROKE,18,16777215).addFilter(UIStyle.BLACK_STROKE_FILTER).setSize(176,24) as LabelUI;
 +         var _loc3_:Boolean = Context.multiplayer != null && Context.multiplayer.active && Context.multiplayer.isHost;
-+         this._resumeButton = new ButtonUI(this._backgroundPanel,25,38).setText(_loc1_ ? "ВЕРНУТЬСЯ" : "RETURN").setTextFont(Fonts.ZANTROKE,16,16777215).setTextFilters(UIStyle.BLACK_STROKE_FILTER).setImage(Images.BUTTON_RATING_LOAD).setMargin(0,2).setSize(250,49) as ButtonUI;
++         this._resumeButton = new ButtonUI(this._backgroundPanel,25,38).setText(MultiplayerPageUI.loc("RETURN")).setTextFont(Fonts.ZANTROKE,16,16777215).setTextFilters(UIStyle.BLACK_STROKE_FILTER).setImage(Images.BUTTON_RATING_LOAD).setMargin(0,2).setSize(250,49) as ButtonUI;
 +         this.updatePvpButton();
-+         this._menuButton = new ButtonUI(this._backgroundPanel,25,94).setText(_loc1_ ? "ВЫЙТИ В МЕНЮ" : "MAIN MENU").setTextFont(Fonts.ZANTROKE,15,16777215).setTextFilters(UIStyle.BLACK_STROKE_FILTER).setImage(Images.BUTTON_RATING_LOAD).setMargin(0,2).setSize(250,49) as ButtonUI;
-+         this._exitGameButton = new ButtonUI(this._backgroundPanel,25,150).setText(_loc3_ ? (_loc1_ ? "ОСТАНОВИТЬ" : "STOP HOST") : (_loc1_ ? "ВЫЙТИ ИЗ ИГРЫ" : "EXIT GAME")).setTextFont(Fonts.ZANTROKE,15,16777215).setTextFilters(UIStyle.BLACK_STROKE_FILTER).setImage(Images.BUTTON_RATING_LOAD).setMargin(0,2).setSize(250,49) as ButtonUI;
++         this._menuButton = new ButtonUI(this._backgroundPanel,25,94).setText(MultiplayerPageUI.loc("MAIN MENU")).setTextFont(Fonts.ZANTROKE,15,16777215).setTextFilters(UIStyle.BLACK_STROKE_FILTER).setImage(Images.BUTTON_RATING_LOAD).setMargin(0,2).setSize(250,49) as ButtonUI;
++         this._exitGameButton = new ButtonUI(this._backgroundPanel,25,150).setText(_loc3_ ? (MultiplayerPageUI.loc("STOP HOST")) : (MultiplayerPageUI.loc("EXIT GAME"))).setTextFont(Fonts.ZANTROKE,15,16777215).setTextFilters(UIStyle.BLACK_STROKE_FILTER).setImage(Images.BUTTON_RATING_LOAD).setMargin(0,2).setSize(250,49) as ButtonUI;
        }
  
        override protected function addEventListeners() : void
-@@ -46,8 +72,8 @@
+@@ -46,8 +73,8 @@
           super.addEventListeners();
           this._closeButton.addEventListener(MouseEvent.CLICK,this._closeButton_OnClick);
           this._resumeButton.addEventListener(MouseEvent.CLICK,this._resumeButton_OnClick);
@@ -79,7 +80,7 @@
        }
  
        override protected function removeEventListeners() : void
-@@ -55,7 +81,8 @@
+@@ -55,7 +82,8 @@
           super.removeEventListeners();
           this._closeButton.removeEventListener(MouseEvent.CLICK,this._closeButton_OnClick);
           this._resumeButton.removeEventListener(MouseEvent.CLICK,this._resumeButton_OnClick);
@@ -89,7 +90,7 @@
        }
  
        public function showPause() : void
-@@ -66,7 +93,7 @@
+@@ -66,7 +94,7 @@
        override protected function onKeyUp(param1:KeyboardEvent) : void
        {
           super.onKeyUp(param1);
@@ -98,7 +99,7 @@
           {
              this.close(false);
           }
-@@ -79,7 +106,23 @@
+@@ -79,7 +107,23 @@
  
        private function _resumeButton_OnClick(param1:MouseEvent) : void
        {
@@ -118,11 +119,11 @@
 +            return;
 +         }
 +         var _loc1_:Boolean = Context.app._choosedLanguage == "ru";
-+         this._resumeButton.text = (_loc1_ ? "РЕЖИМ PVP: " : "PVP MODE: ") + (Context.multiplayer.pvpEnabled ? (_loc1_ ? "ВКЛ" : "ON") : (_loc1_ ? "ВЫКЛ" : "OFF"));
++         this._resumeButton.text = (MultiplayerPageUI.loc("PVP MODE: ")) + (Context.multiplayer.pvpEnabled ? (MultiplayerPageUI.loc("ON")) : (MultiplayerPageUI.loc("OFF")));
        }
  
        private function _closeButton_OnClick(param1:MouseEvent) : void
-@@ -87,8 +130,35 @@
+@@ -87,8 +131,35 @@
           this.close();
        }
  
