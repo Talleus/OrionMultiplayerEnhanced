@@ -9,6 +9,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
+import tempfile
 
 from .patcher import APP_NAME, InstallError
 from .bundle import extract_game, safe_path
@@ -125,10 +126,214 @@ foreach ($path in $paths) {
             for path in known_shortcut_paths(desktop) if path.is_file()]
 
 
+def _validate_install_record(target: Path, marker: Path) -> tuple[dict, list[tuple[str, Path, str]]]:
+    """Validate an existing marker before an in-place update can mutate anything."""
+    reject_links(marker)
+    try:
+        record = json.loads(marker.read_text(encoding="utf-8"))
+    except (OSError, ValueError, TypeError) as exc:
+        raise InstallError("The existing installation marker is unreadable. Nothing was changed.") from exc
+    if (not isinstance(record, dict)
+            or record.get("project") != APP_NAME
+            or record.get("installation_type") != "standalone"
+            or not isinstance(record.get("owned_files"), list)):
+        raise InstallError("This folder is not a registered OrionMultiplayerEnhanced installation. Nothing was changed.")
+    if len(record["owned_files"]) > 10000:
+        raise InstallError("The existing ownership record is too large. Nothing was changed.")
+    target = target.resolve()
+    entries, seen = [], set()
+    for item in record["owned_files"]:
+        if (not isinstance(item, dict) or not isinstance(item.get("path"), str)
+                or not isinstance(item.get("sha256"), str)
+                or len(item["sha256"]) != 64
+                or any(character not in "0123456789abcdefABCDEF" for character in item["sha256"])):
+            raise InstallError("The existing ownership record is invalid. Nothing was changed.")
+        relative = safe_path(item["path"])
+        key = str(relative).casefold()
+        if key in seen or key == "mod-install.json":
+            raise InstallError("The existing ownership record contains a duplicate or marker path. Nothing was changed.")
+        seen.add(key)
+        path = target.joinpath(*relative.parts)
+        reject_links(path)
+        if not path.resolve().is_relative_to(target):
+            raise InstallError("The existing ownership record contains an unsafe path. Nothing was changed.")
+        if path.exists() and not path.is_file():
+            raise InstallError("The existing installation contains a non-file owned path. Nothing was changed.")
+        entries.append((key, path, item["sha256"]))
+    launcher = target / (APP_NAME + ".exe")
+    if not launcher.is_file():
+        raise InstallError("The existing folder is missing the mod launcher. Nothing was changed.")
+    return record, entries
+
+
+def _validate_record_shortcuts(record: dict) -> None:
+    shortcuts = record.get("shortcuts", [])
+    if not isinstance(shortcuts, list) or len(shortcuts) > 2:
+        raise InstallError("The existing shortcut record is invalid. Nothing was changed.")
+    allowed = {str(path.absolute()).casefold() for path in known_shortcut_paths(True)}
+    for item in shortcuts:
+        if (not isinstance(item, dict) or not isinstance(item.get("path"), str)
+                or not isinstance(item.get("sha256"), str) or len(item["sha256"]) != 64
+                or any(character not in "0123456789abcdefABCDEF" for character in item["sha256"])):
+            raise InstallError("The existing shortcut record is invalid. Nothing was changed.")
+        path = Path(item["path"])
+        if not path.is_absolute() or str(path.absolute()).casefold() not in allowed:
+            raise InstallError("The existing shortcut record points outside the known shortcut folders. Nothing was changed.")
+        reject_links(path)
+
+
+def _complete_install(destination: Path, resources: Path, installer: Path | None,
+                      record: dict) -> dict:
+    """Add the public documentation and ownership list to an extracted game."""
+    docs = destination / "mod-docs"
+    docs.mkdir(exist_ok=True)
+    for name in ("LICENSE", "THIRD_PARTY_NOTICES.md", "README.md", "README.ru.md"):
+        item = resources / name
+        if item.exists():
+            shutil.copy2(item, docs / name)
+    if (resources / "docs").is_dir():
+        guides = docs / "guides"
+        if guides.exists():
+            shutil.rmtree(guides)
+        shutil.copytree(resources / "docs", guides)
+    if (resources / "assets/mod.ico").exists():
+        shutil.copy2(resources / "assets/mod.ico", destination / "mod.ico")
+    if installer is not None:
+        shutil.copy2(installer, destination / "Uninstall.exe")
+    record["owned_files"] = [
+        {"path": path.relative_to(destination).as_posix(), "sha256": file_hash(path)}
+        for path in destination.rglob("*") if path.is_file() and path.name != "mod-install.json"
+    ]
+    return record
+
+
+def _upgrade_existing(destination: Path, resources: Path, installer: Path | None,
+                      desktop: bool, shortcuts: bool, notify) -> dict:
+    """Atomically refresh a previous mod install while leaving user files alone."""
+    marker = destination / "mod-install.json"
+    old_record, old_entries = _validate_install_record(destination, marker)
+    _validate_record_shortcuts(old_record)
+    old_marker = marker.read_bytes()
+    old_keys = {key for key, _, _ in old_entries}
+    old_paths = {key: path for key, path, _ in old_entries}
+    shortcut_backup = []
+    previous_registration = registration_snapshot() if shortcuts else None
+    if shortcuts:
+        for path in known_shortcut_paths(desktop):
+            reject_links(path)
+            if path.exists() and not path.is_file():
+                raise InstallError("A shortcut destination is not a file.")
+            shortcut_backup.append((path, path.read_bytes() if path.exists() else None))
+
+    temp_root = Path(tempfile.mkdtemp(prefix=".ome-upgrade-", dir=str(destination.parent)))
+    stage = temp_root / "game"
+    backup = temp_root / "backup"
+    new_entries: list[tuple[str, Path, str]] = []
+    integrations_started = False
+    mutation_started = False
+    try:
+        notify(5, "Verifying the bundled game...")
+        extract_game(resources / "bundle", stage, notify)
+        notify(75, "Installing documentation and uninstaller...")
+        staged_record = json.loads((stage / "mod-install.json").read_text(encoding="utf-8"))
+        staged_record = _complete_install(stage, resources, installer, staged_record)
+        new_entries = [
+            (str(safe_path(item["path"])).casefold(), stage.joinpath(*safe_path(item["path"]).parts), item["sha256"])
+            for item in staged_record["owned_files"]
+        ]
+        new_keys = {key for key, _, _ in new_entries}
+        if len(new_entries) > 10000 or len(new_keys) != len(new_entries):
+            raise InstallError("The new ownership record is invalid.")
+
+        # Never overwrite an unowned file supplied by the user. A clean old marker
+        # owns the runtime, while screenshots, mods, and saves remain untouched.
+        for key, staged_path, _ in new_entries:
+            target_path = destination.joinpath(*staged_path.relative_to(stage).parts)
+            reject_links(target_path)
+            if target_path.exists() and key not in old_keys:
+                raise InstallError("The existing folder contains an unowned file where the new mod needs to install. Nothing was changed.")
+
+        backup.mkdir()
+        old_state = {}
+        for key, path, _ in old_entries:
+            if path.exists():
+                destination_relative = path.relative_to(destination)
+                saved = backup.joinpath(*destination_relative.parts)
+                saved.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(path, saved)
+                old_state[key] = True
+            else:
+                old_state[key] = False
+
+        # Remove old owned files first, including files no longer present in this release.
+        mutation_started = True
+        for key, path, _ in old_entries:
+            if path.is_file():
+                path.unlink()
+        for staged_path in sorted(stage.rglob("*"), key=lambda item: len(item.parts)):
+            if not staged_path.is_file():
+                continue
+            relative = staged_path.relative_to(stage)
+            target_path = destination.joinpath(*relative.parts)
+            reject_links(target_path)
+            target_path.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(staged_path, target_path)
+
+        notify(90, "Creating shortcuts...")
+        integrations_started = shortcuts
+        staged_record["shortcuts"] = (create_shortcuts(destination, desktop)
+                                       if shortcuts else old_record.get("shortcuts", []))
+        if shortcuts:
+            register_install(destination, staged_record["version"])
+        (destination / "mod-install.json").write_text(
+            json.dumps(staged_record, indent=2) + "\n", encoding="utf-8"
+        )
+        notify(100, "Installation complete.")
+        return staged_record
+    except Exception as exc:
+        try:
+            if integrations_started:
+                for path, previous in shortcut_backup:
+                    reject_links(path)
+                    if previous is None:
+                        path.unlink(missing_ok=True)
+                    else:
+                        path.parent.mkdir(parents=True, exist_ok=True)
+                        path.write_bytes(previous)
+                restore_registration(previous_registration)
+            if mutation_started:
+                # Remove newly introduced owned files and restore the exact old
+                # state, including paths that were missing before the update.
+                for key, staged_path, _ in new_entries:
+                    relative = staged_path.relative_to(stage)
+                    target_path = destination.joinpath(*relative.parts)
+                    if key not in old_keys or not old_state.get(key, False):
+                        if target_path.is_file() and not target_path.is_symlink():
+                            target_path.unlink()
+                for key, old_path in old_paths.items():
+                    saved = backup.joinpath(*old_path.relative_to(destination).parts)
+                    if saved.is_file():
+                        old_path.parent.mkdir(parents=True, exist_ok=True)
+                        shutil.copy2(saved, old_path)
+                    elif not old_state.get(key, False) and old_path.is_file() and not old_path.is_symlink():
+                        old_path.unlink()
+                marker.write_bytes(old_marker)
+        except Exception as rollback_error:
+            raise InstallError("The update failed and its rollback could not be completed; the installation folder was preserved.") from rollback_error
+        raise
+    finally:
+        shutil.rmtree(temp_root, ignore_errors=True)
+
+
 
 def install_game(destination: Path, resources: Path, installer: Path | None = None,
                  desktop: bool = True, shortcuts: bool = True, progress=None) -> dict:
     notify = progress or (lambda percent, message: None)
+    destination = Path(destination).expanduser()
+    if destination.exists():
+        reject_links(destination)
+        destination = destination.resolve()
+        return _upgrade_existing(destination, resources.resolve(), installer, desktop, shortcuts, notify)
     destination = destination.resolve()
     if destination.exists():
         raise InstallError("Destination already exists. Uninstall the previous mod first, or choose a new empty path.")

@@ -17,6 +17,7 @@
 - Repair two malformed newline escapes in the original Thai story so selecting Thai does not fail JSON parsing.
 - Send connection heartbeats while waiting in a lobby so idle clients stay connected.
 - Open the removal confirmation when the installed Uninstall.exe is launched directly.
+- Allow setup to update a registered OrionMultiplayerEnhanced folder in place: stage the new build, replace and remove only owned files, preserve user files, and restore the previous install if the update fails.
 
 ## 1.0 — 2026-11-27
 

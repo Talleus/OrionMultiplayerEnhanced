@@ -16,10 +16,12 @@ If something does not work, or you have a question or suggestion, contact us thr
 
 1. Back up any existing Orion saves.
 2. [Download the Windows installer (.exe)](https://github.com/Talleus/OrionMultiplayerEnhanced/releases/download/v1.0/OrionMultiplayerEnhanced-1.0-Setup.exe).
-3. Run setup and choose a **new installation folder**.
+3. Run setup and choose the installation folder. If it already contains a previous OrionMultiplayerEnhanced install, setup verifies its marker and updates only files owned by the mod.
 4. Start **OrionMultiplayerEnhanced** from its desktop or Start menu shortcut.
 
 The offline installer contains the complete working modified edition and its AIR runtime. It verifies and installs the bundled files, creates shortcuts, and includes an uninstaller. It does not ask for an original-game folder or download game files. Administrator rights, Java, Python, and FFDec are **not** required to use setup.
+
+To update, close the game and select the existing mod folder. Setup stages the new build first, replaces the previous mod files, removes stale files owned by the previous release, and keeps extra user files. A damaged marker, an unregistered folder, or a collision with an unowned file stops the update without deleting anything. The original Steam folder and `%APPDATA%\\OrionSandboxEnhanced` are never used as the update target.
 
 **Requirements:** Windows 10/11 x64 and about 500 MB free including temporary files. The setup executable is unsigned: verify its checksum before running it. See [installation, save backups, and removal](docs/INSTALL.md).
 

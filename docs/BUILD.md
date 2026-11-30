@@ -62,7 +62,7 @@ Both exports must come from the same pinned FFDec. Review changes, update the ve
 python tools\build_installer.py --game-folder local\prepared-game
 ```
 
-Pass a complete verified working game folder when building setup. The builder snapshots only runtime files, verifies the modified SWF, and excludes saves, development files, and backup builds. PyInstaller bundles this snapshot and the setup runtime into `dist/`. End users select only the destination; an existing Orion installation is not required. For unattended testing:
+Pass a complete verified working game folder when building setup. The builder snapshots only runtime files, verifies the modified SWF, and excludes saves, development files, and backup builds. PyInstaller bundles this snapshot and the setup runtime into `dist/`. End users can select a new destination or a previous OrionMultiplayerEnhanced folder; the updater validates `mod-install.json`, stages the new build, preserves unowned files, and rolls back on failure. For unattended testing:
 
 ```powershell
 & '.\dist\OrionMultiplayerEnhanced-1.0-Setup.exe' --headless --no-shortcuts --destination '<NEW_TEST_FOLDER>' --log build\setup-test.json
