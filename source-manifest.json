@@ -28,7 +28,7 @@
     },
     {
       "path": "orion/ui/lobby/MultiplayerPageUI.as",
-      "sha256": "0c6b3070c17068ecaa97661b3a35bc0591687d791bac74d12cb22a6baa8fe394"
+      "sha256": "665e33d441af121af9b569b0cea6ea9c2d0ff3d9970e22f15ab90cf9320d99f5"
     },
     {
       "path": "orion/worlds/entities/RemotePlayerEntity.as",

@@ -80,13 +80,15 @@ package orion.ui.lobby
 
       private static const CONNECT_HEIGHT:int = 250;
 
+      private static const CONNECT_TOP_ANCHOR_HEIGHT:int = 224;
+
       private static const CONNECT_ACTION_WIDTH:int = 190;
 
       private static const CONNECT_ACTION_HEIGHT:int = 49;
 
       private static const CONNECT_ACTION_GAP:int = 16;
 
-      private static const CONNECT_ACTION_SHELF:int = 70;
+      private static const CONNECT_ACTION_AREA_HEIGHT:int = 70;
 
       private static const CHAT_WIDTH:int = 250;
 
@@ -2765,12 +2767,6 @@ package orion.ui.lobby
             bmpBodyM.copyPixels(src,new Rectangle(capX,capTop,srcMidW,srcBodyH),new Point(0,0));
             _connectBackground.draw(bmpBodyM,mBodyM,null,null,new Rectangle(capX,capTop,midW,bodyH),true);
             bmpBodyM.dispose();
-            var actionFooter:Sprite = new Sprite();
-            actionFooter.graphics.lineStyle(1,3382429,0.95,true);
-            actionFooter.graphics.beginFill(408381,0.96);
-            actionFooter.graphics.drawRoundRect(8,targetH - CONNECT_ACTION_SHELF + 4,targetW - 16,CONNECT_ACTION_SHELF - 8,12,12);
-            actionFooter.graphics.endFill();
-            _connectBackground.draw(actionFooter);
          }
          return _connectBackground;
       }
@@ -3520,8 +3516,8 @@ package orion.ui.lobby
       {
          this._state = STATE_CONNECT_MENU;
          var cw:int = PW;
-         var ch:int = 224;
-         var actionY:int = ch - CONNECT_ACTION_SHELF + int((CONNECT_ACTION_SHELF - CONNECT_ACTION_HEIGHT) * 0.5);
+         var ch:int = CONNECT_HEIGHT;
+         var actionY:int = ch - CONNECT_ACTION_AREA_HEIGHT + int((CONNECT_ACTION_AREA_HEIGHT - CONNECT_ACTION_HEIGHT) * 0.5);
          var actionLeftX:int = int((cw - CONNECT_ACTION_WIDTH * 2 - CONNECT_ACTION_GAP) * 0.5);
          this._panel.setImage(getConnectBackground(cw,ch));
          this._panel.setSize(cw,ch);
@@ -4857,6 +4853,11 @@ package orion.ui.lobby
          {
             this._panel.x = this.stage.stageWidth * 0.5 - this._panel.width * 0.5;
             this._panel.y = this.stage.stageHeight * 0.5 - this._panel.height * 0.5;
+            if(this._state == STATE_CONNECT_MENU)
+            {
+               // Keep the original header position while extending the panel downward.
+               this._panel.y += (CONNECT_HEIGHT - CONNECT_TOP_ANCHOR_HEIGHT) * 0.5;
+            }
             if(this._chatOpen && this._chatPanel != null)
             {
                this._panel.x -= 125;
