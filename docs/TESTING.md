@@ -31,6 +31,8 @@ These tests did not complete a shared world playthrough. The remaining gameplay 
 
 The final standalone EXE is checked in a fresh QA destination: all 50 owned-file checksums, the installed SWF against `payload/manifest.json`, and the bundled `Uninstall.exe` against the setup executable. Clean uninstall removes that installation; a separate preservation run retains an added file and modified documentation. Original saves, the existing game installation, registration, and shortcuts are compared with a fresh pre-test baseline.
 
+The December 2 setup rebuild was installed offline into a new headless QA folder. Its installed SWF passed the CWS/header and expanded-size checks, and the install manifest retained the expected game and icon hashes. The game was not launched; no new in-game visual check was performed for this rebuild.
+
 Graphical wizard layout, shortcut creation, Windows Apps registration, and installed launch were checked during the earlier release preparation. The refreshed package uses the same wizard design. Unattended final-package tests do not claim a new manual GUI walkthrough.
 
 ## Gameplay checks still outstanding

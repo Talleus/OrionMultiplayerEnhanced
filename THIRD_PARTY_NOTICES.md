@@ -5,9 +5,11 @@ OrionMultiplayerEnhanced is an unofficial modified edition of Orion Sandbox Enha
 ## Application icon
 
 The small character portrait used for application/setup identification is the
-original icon from Orion Sandbox Enhanced, retained at the user's request.
-It remains the original game's property and is not covered by the mod's MIT
-license. The installed launcher and setup use this same identification icon.
+portrait from Orion Sandbox Enhanced, retained at the user's request. The
+white background in `assets/orion-face-source.png` is removed for
+`assets/orion-face.png` and `assets/mod.ico`; the portrait remains the original
+game's property and is not covered by the mod's MIT license. The setup and
+installed shortcuts use this same identification icon.
 
 ## Repository cover artwork
 

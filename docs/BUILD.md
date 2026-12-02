@@ -58,6 +58,12 @@ Both exports must come from the same pinned FFDec. Review changes, update the ve
 
 ## Build the Windows wizard
 
+Regenerate the transparent character portrait and the multi-size Windows icon when their source image changes:
+
+```powershell
+python tools\build_icon.py
+```
+
 ```powershell
 python tools\build_installer.py --game-folder local\prepared-game
 ```

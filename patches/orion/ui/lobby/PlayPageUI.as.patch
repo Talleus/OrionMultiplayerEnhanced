@@ -1,6 +1,6 @@
 --- a/orion/ui/lobby/PlayPageUI.as
 +++ b/orion/ui/lobby/PlayPageUI.as
-@@ -1,114 +1,585 @@
+@@ -1,114 +1,583 @@
  package orion.ui.lobby
  {
 +   import assets.Images;
@@ -223,7 +223,6 @@
 +
        override protected function addChildren() : void
        {
-+         var ru:Boolean = Context.app._choosedLanguage == "ru";
           super.addChildren();
 -         this._popup = new login_popup();
 -         addChild(this._popup);
@@ -282,7 +281,6 @@
 +         if(this._modalTitle != null) this._modalTitle.text = MultiplayerPageUI.loc("RENAME WORLD");
 +         if(this._modalSaveBtn != null) this._modalSaveBtn.text = MultiplayerPageUI.loc("RENAME");
 +         var _loc5_:int = 0;
-+         var ru:Boolean = Context.app._choosedLanguage == "ru";
 +         if(this._panelBackButton != null)
 +         {
 +            this._panelBackButton.text = MultiplayerPageUI.loc("BACK");

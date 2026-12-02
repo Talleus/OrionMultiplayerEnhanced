@@ -8,14 +8,14 @@
     "expanded_size": 68465796
   },
   "target": {
-    "file_sha256": "3c118df1ab31fab81502a3d23b6ef7928d730bdd338d7d7ddd1e6831476772d8",
-    "expanded_sha256": "60007a78390561aefc2730af32dbf4ac582e799cbf4c48d69c6b68eb3419f442",
-    "expanded_size": 68880376
+    "file_sha256": "121ad93207107c85e7b497a8798b313fe2b4ef63118f64c9091a6bb07f45e150",
+    "expanded_sha256": "11a8d9f3d68ed4ad1d89ceb08247a00351741a3669975e2bbdc13e1c0755af72",
+    "expanded_size": 68880147
   },
   "patch": {
     "format": "bsdiff4-uncompressed-swf",
-    "sha256": "960fa2e9e3520c5c714b0222465d5c0928cb1a88e1fac11ab72efc51abffa42a",
-    "size": 269209
+    "sha256": "acc08fe781da5bc40450db5a576e7cc7e3fa28ebe05cae1ccb8d8b23510e557d",
+    "size": 269101
   },
   "network": {
     "protocol_version": 5,

@@ -90,6 +90,14 @@ package orion.ui.lobby
 
       private static const CONNECT_ACTION_AREA_HEIGHT:int = 70;
 
+      private static const CONNECT_ACTION_LIFT:int = 6;
+
+      private static const CONNECT_SHELF_SIDE_PADDING:int = 8;
+
+      private static const CONNECT_SHELF_OVERLAP:int = 8;
+
+      private static const CONNECT_SHELF_BOTTOM_OVERFLOW:int = 6;
+
       private static const CHAT_WIDTH:int = 250;
 
       private static const CHAT_HEIGHT:int = 315;
@@ -174,7 +182,7 @@ package orion.ui.lobby
 
       private var _connectCancelButton:ButtonUI;
 
-      private var _connectCloseButton:ButtonUI;
+      private var _connectActionShelf:Sprite;
 
       private var _startWorldButton:ButtonUI;
 
@@ -2967,6 +2975,10 @@ package orion.ui.lobby
          }
          this._panel = new PanelUI(this).setImage(Images.PANEL_ERROR_BACKGROUND) as PanelUI;
          this._panel.setSize(PW,PH);
+          this._connectActionShelf = new Sprite();
+          this._connectActionShelf.mouseEnabled = false;
+          this._connectActionShelf.mouseChildren = false;
+          this._panel.addChild(this._connectActionShelf);
          this._caption = new LabelUI(this._panel,0,6).setAutoSize(false).setAlign(LabelUI.CENTER_ALIGN).setVerticalAlign(LabelUI.MIDDLE_ALIGN).setFont(Fonts.ZANTROKE,22,16777215).addFilter(UIStyle.BLACK_STROKE_FILTER).addFilter(UIStyle.BLACK_SHADOW_FILTER).setSize(PW,26) as LabelUI;
          this._status = new LabelUI(this._panel,0,36).setAutoSize(false).setAlign(LabelUI.CENTER_ALIGN).setSystemFont("Verdana",14,16769439).setSize(PW,20) as LabelUI;
          this._ipValue = new LabelUI(this._panel,0,56).setSystemFont("Verdana",11,16777215).setAutoSize(false).setAlign(LabelUI.CENTER_ALIGN).setSize(PW,18) as LabelUI;
@@ -2996,8 +3008,6 @@ package orion.ui.lobby
          this._connectCancelButton.setSize(190,49);
          this._connectCancelButton.setText(loc("BACK"));
          this._connectCancelButton.visible = false;
-         this._connectCloseButton = new ButtonUI(this._panel,262,4).setImage(Images.BUTTON_GAME_INVENTORY_EXIT).setSize(25,25) as ButtonUI;
-         this._connectCloseButton.visible = false;
          this._startWorldButton = this.makeButton(18,260);
          this._startWorldButton.setSize(190,49);
          this._inviteFriendButton = new ButtonUI(this._panel,218,260).setText(loc("INVITE")).setTextFont(Fonts.ZANTROKE,15,16777215).setTextFilters(UIStyle.BLACK_STROKE_FILTER).setImage(Images.BUTTON_SET_AVATAR).setMargin(0,2).setSize(190,49) as ButtonUI;
@@ -3140,10 +3150,6 @@ package orion.ui.lobby
          {
             this._connectCancelButton.addEventListener(MouseEvent.CLICK,this.onConnectCancelClick);
          }
-         if(this._connectCloseButton != null)
-         {
-            this._connectCloseButton.addEventListener(MouseEvent.CLICK,this.onConnectCancelClick);
-         }
          if(this._ipValue != null)
          {
             this._ipValue.addEventListener(MouseEvent.CLICK,this.onIpValueClick);
@@ -3207,10 +3213,6 @@ package orion.ui.lobby
          if(this._connectCancelButton != null)
          {
             this._connectCancelButton.removeEventListener(MouseEvent.CLICK,this.onConnectCancelClick);
-         }
-         if(this._connectCloseButton != null)
-         {
-            this._connectCloseButton.removeEventListener(MouseEvent.CLICK,this.onConnectCancelClick);
          }
          if(this._ipValue != null)
          {
@@ -3408,10 +3410,10 @@ package orion.ui.lobby
          {
             this._connectCancelButton.visible = this._connectCancelButton.active = main || connect;
          }
-         if(this._connectCloseButton != null)
-         {
-            this._connectCloseButton.visible = this._connectCloseButton.active = connect;
-         }
+          if(this._connectActionShelf != null)
+          {
+             this._connectActionShelf.visible = connect;
+          }
          this._ipValue.visible = host || client;
          this._startWorldButton.visible = this._startWorldButton.active = host;
          this._stopHostButton.visible = this._stopHostButton.active = host;
@@ -3491,10 +3493,6 @@ package orion.ui.lobby
             this._caption.text = loc("MULTIPLAYER");
             this._caption.visible = true;
          }
-         if(this._connectCloseButton != null)
-         {
-            this._connectCloseButton.visible = this._connectCloseButton.active = false;
-         }
          var panelH:int = 170;
          var shelfH:int = 66;
          this._panel.setImage(getHostBackground(panelH,shelfH));
@@ -3517,7 +3515,7 @@ package orion.ui.lobby
          this._state = STATE_CONNECT_MENU;
          var cw:int = PW;
          var ch:int = CONNECT_HEIGHT;
-         var actionY:int = ch - CONNECT_ACTION_AREA_HEIGHT + int((CONNECT_ACTION_AREA_HEIGHT - CONNECT_ACTION_HEIGHT) * 0.5);
+          var actionY:int = ch - CONNECT_ACTION_AREA_HEIGHT + int((CONNECT_ACTION_AREA_HEIGHT - CONNECT_ACTION_HEIGHT) * 0.5) - CONNECT_ACTION_LIFT;
          var actionLeftX:int = int((cw - CONNECT_ACTION_WIDTH * 2 - CONNECT_ACTION_GAP) * 0.5);
          this._panel.setImage(getConnectBackground(cw,ch));
          this._panel.setSize(cw,ch);
@@ -3526,12 +3524,6 @@ package orion.ui.lobby
             this._caption.setSize(cw,26);
             this._caption.y = 4;
             this._caption.text = loc("JOIN LOBBY");
-         }
-         if(this._connectCloseButton != null)
-         {
-            this._connectCloseButton.x = cw - 32;
-            this._connectCloseButton.y = 4;
-            this._connectCloseButton.visible = this._connectCloseButton.active = true;
          }
          this._status.x = 0;
          this._status.y = 34;
@@ -3576,16 +3568,24 @@ package orion.ui.lobby
          this._connectCancelButton.y = actionY;
          this._connectCancelButton.setSize(CONNECT_ACTION_WIDTH,CONNECT_ACTION_HEIGHT);
          this._connectCancelButton.text = loc("btn_cancel");
-         if(this._connectCloseButton != null)
+          if(this._connectActionShelf != null)
          {
-            this._connectCloseButton.visible = this._connectCloseButton.active = true;
+             var shelfWidth:int = CONNECT_ACTION_WIDTH * 2 + CONNECT_ACTION_GAP + CONNECT_SHELF_SIDE_PADDING * 2;
+             var shelfY:int = actionY - CONNECT_SHELF_OVERLAP;
+             var shelfHeight:int = ch - shelfY + CONNECT_SHELF_BOTTOM_OVERFLOW;
+             var shelfGraphics:Graphics = this._connectActionShelf.graphics;
+             shelfGraphics.clear();
+             shelfGraphics.lineStyle(1,0x197A85,0.65,true);
+             shelfGraphics.beginFill(0x193636,0.82);
+             shelfGraphics.drawRoundRect((cw - shelfWidth) * 0.5,shelfY,shelfWidth,shelfHeight,12,12);
+             shelfGraphics.endFill();
+             this._connectActionShelf.visible = true;
          }
       }
 
       private function showHost() : void
       {
          this._state = STATE_HOST_LOBBY;
-         var ru:Boolean = Context.app._choosedLanguage == "ru";
          if(this._caption != null)
          {
             this._caption.setSize(PW,26);
@@ -3665,7 +3665,6 @@ package orion.ui.lobby
       private function showClient() : void
       {
          this._state = STATE_CLIENT_LOBBY;
-         var ru:Boolean = Context.app._choosedLanguage == "ru";
          if(this._caption != null)
          {
             this._caption.setSize(PW,26);
@@ -3751,7 +3750,6 @@ package orion.ui.lobby
          {
             return;
          }
-         var ru:Boolean = Context.app._choosedLanguage == "ru";
          var isHost:Boolean = this._state == STATE_HOST_LOBBY;
          var isClient:Boolean = this._state == STATE_CLIENT_LOBBY;
          if(!isHost && !isClient)
@@ -3919,7 +3917,6 @@ package orion.ui.lobby
 
       private function createBlacklistPanel() : void
       {
-         var ru:Boolean = Context.app._choosedLanguage == "ru";
          this._blacklistModal = new Sprite();
          this._blacklistModal.visible = false;
          this.addChild(this._blacklistModal);
@@ -4029,7 +4026,6 @@ package orion.ui.lobby
 
       private function fillBlacklistPanel() : void
       {
-         var ru:Boolean = Context.app._choosedLanguage == "ru";
          var list:Array = Context.multiplayer != null ? Context.multiplayer.getBlacklist() : [];
          var total:int = list != null ? list.length : 0;
          var totalPages:int = Math.max(1,Math.ceil(total / 4));
@@ -4176,7 +4172,6 @@ package orion.ui.lobby
 
       private function createFriendsPanel() : void
       {
-         var ru:Boolean = Context.app._choosedLanguage == "ru";
          this._friendsModal = new Sprite();
          this._friendsModal.visible = false;
          this.addChild(this._friendsModal);
@@ -4262,7 +4257,6 @@ package orion.ui.lobby
          var j:int;
          var fid:String;
          var fn:String;
-         var ru:Boolean = Context.app._choosedLanguage == "ru";
          var sw:* = Context.app.Steamworks;
          var total:int = 0;
          this._cachedFriends = [];
@@ -4294,7 +4288,6 @@ package orion.ui.lobby
 
       private function refreshFriendPage() : void
       {
-         var ru:Boolean = Context.app._choosedLanguage == "ru";
          var totalItems:int = int(this._cachedFriends.length);
          var totalPages:int = Math.max(1,Math.ceil(totalItems / 5));
          if(this._friendPage >= totalPages)

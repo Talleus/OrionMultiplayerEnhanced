@@ -18,6 +18,9 @@
 - Send connection heartbeats while waiting in a lobby so idle clients stay connected.
 - Open the removal confirmation when the installed Uninstall.exe is launched directly.
 - Allow setup to update a registered OrionMultiplayerEnhanced folder in place: stage the new build, replace and remove only owned files, preserve user files, and restore the previous install if the update fails.
+- Remove the join-lobby close icon, raise Connect/Back, and extend the lower shelf beneath both buttons.
+- Use the original character portrait with a transparent background for setup and installed shortcuts.
+- Limit main-menu label hiding to actual text fields, and remove unused button handlers and the extra colored text shadow.
 
 ## 1.0 — 2026-11-27
 

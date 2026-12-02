@@ -28,7 +28,7 @@
     },
     {
       "path": "orion/ui/lobby/MultiplayerPageUI.as",
-      "sha256": "665e33d441af121af9b569b0cea6ea9c2d0ff3d9970e22f15ab90cf9320d99f5"
+      "sha256": "bd16da0437c7b97758a41c21a2a03fc7afe4ef1b8c8dfe8a46a7ab9973567f45"
     },
     {
       "path": "orion/worlds/entities/RemotePlayerEntity.as",
@@ -238,7 +238,7 @@
       "path": "orion/ui/lobby/HomePageUI.as",
       "patch": "patches/orion/ui/lobby/HomePageUI.as.patch",
       "base_sha256": "50fda90bb2a65342635ca9b7fd8087282f2107b0e8e8b12dbd979946c022d65d",
-      "target_sha256": "ba800375b2dd3782565a2097bf7cfad518ae58798715a8a26353214a906d8682"
+      "target_sha256": "28537c2edc27eb3fb5cdf3a40e7c3eb4e4b404b7f81e9f754089b47ad8b91130"
     },
     {
       "path": "orion/ui/lobby/LobbyScreenUI.as",
@@ -250,7 +250,7 @@
       "path": "orion/ui/lobby/PlayPageUI.as",
       "patch": "patches/orion/ui/lobby/PlayPageUI.as.patch",
       "base_sha256": "083eb3117d29768c167993a7d2679808dc3c92b02e292b0413b0f6bc4bb8af7d",
-      "target_sha256": "ca0fe68b75fadc4e59af238a7b81c62aea15e9b112af025d28f9eabd27a76495"
+      "target_sha256": "f8a4391e3b1da5b326eac2423f593885df9a40e2ae7d2f2f4336b9fbfad1572f"
     },
     {
       "path": "orion/worlds/World.as",
