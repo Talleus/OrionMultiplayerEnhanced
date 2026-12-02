@@ -86,10 +86,17 @@ def build() -> None:
 
     fitted = Image.new("RGBA", (256, 256), (0, 0, 0, 0))
     scale = min(240 / face.width, 240 / face.height)
-    face = face.resize((round(face.width * scale), round(face.height * scale)), Image.Resampling.NEAREST)
+    face = face.resize(
+        (round(face.width * scale), round(face.height * scale)),
+        Image.Resampling.NEAREST,
+    )
     fitted.alpha_composite(face, ((256 - face.width) // 2, (256 - face.height) // 2))
     fitted.resize((64, 64), Image.Resampling.LANCZOS).save(FACE, optimize=True)
-    fitted.save(ICON, format="ICO", sizes=[(16, 16), (24, 24), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256)])
+    fitted.save(
+        ICON,
+        format="ICO",
+        sizes=[(16, 16), (24, 24), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256)],
+    )
 
 
 if __name__ == "__main__":

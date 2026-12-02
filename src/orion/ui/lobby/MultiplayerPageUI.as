@@ -2975,10 +2975,10 @@ package orion.ui.lobby
          }
          this._panel = new PanelUI(this).setImage(Images.PANEL_ERROR_BACKGROUND) as PanelUI;
          this._panel.setSize(PW,PH);
-          this._connectActionShelf = new Sprite();
-          this._connectActionShelf.mouseEnabled = false;
-          this._connectActionShelf.mouseChildren = false;
-          this._panel.addChild(this._connectActionShelf);
+         this._connectActionShelf = new Sprite();
+         this._connectActionShelf.mouseEnabled = false;
+         this._connectActionShelf.mouseChildren = false;
+         this._panel.addChild(this._connectActionShelf);
          this._caption = new LabelUI(this._panel,0,6).setAutoSize(false).setAlign(LabelUI.CENTER_ALIGN).setVerticalAlign(LabelUI.MIDDLE_ALIGN).setFont(Fonts.ZANTROKE,22,16777215).addFilter(UIStyle.BLACK_STROKE_FILTER).addFilter(UIStyle.BLACK_SHADOW_FILTER).setSize(PW,26) as LabelUI;
          this._status = new LabelUI(this._panel,0,36).setAutoSize(false).setAlign(LabelUI.CENTER_ALIGN).setSystemFont("Verdana",14,16769439).setSize(PW,20) as LabelUI;
          this._ipValue = new LabelUI(this._panel,0,56).setSystemFont("Verdana",11,16777215).setAutoSize(false).setAlign(LabelUI.CENTER_ALIGN).setSize(PW,18) as LabelUI;
@@ -3410,10 +3410,7 @@ package orion.ui.lobby
          {
             this._connectCancelButton.visible = this._connectCancelButton.active = main || connect;
          }
-          if(this._connectActionShelf != null)
-          {
-             this._connectActionShelf.visible = connect;
-          }
+         this._connectActionShelf.visible = connect;
          this._ipValue.visible = host || client;
          this._startWorldButton.visible = this._startWorldButton.active = host;
          this._stopHostButton.visible = this._stopHostButton.active = host;
@@ -3515,7 +3512,7 @@ package orion.ui.lobby
          this._state = STATE_CONNECT_MENU;
          var cw:int = PW;
          var ch:int = CONNECT_HEIGHT;
-          var actionY:int = ch - CONNECT_ACTION_AREA_HEIGHT + int((CONNECT_ACTION_AREA_HEIGHT - CONNECT_ACTION_HEIGHT) * 0.5) - CONNECT_ACTION_LIFT;
+         var actionY:int = ch - CONNECT_ACTION_AREA_HEIGHT + int((CONNECT_ACTION_AREA_HEIGHT - CONNECT_ACTION_HEIGHT) * 0.5) - CONNECT_ACTION_LIFT;
          var actionLeftX:int = int((cw - CONNECT_ACTION_WIDTH * 2 - CONNECT_ACTION_GAP) * 0.5);
          this._panel.setImage(getConnectBackground(cw,ch));
          this._panel.setSize(cw,ch);
@@ -3568,19 +3565,16 @@ package orion.ui.lobby
          this._connectCancelButton.y = actionY;
          this._connectCancelButton.setSize(CONNECT_ACTION_WIDTH,CONNECT_ACTION_HEIGHT);
          this._connectCancelButton.text = loc("btn_cancel");
-          if(this._connectActionShelf != null)
-         {
-             var shelfWidth:int = CONNECT_ACTION_WIDTH * 2 + CONNECT_ACTION_GAP + CONNECT_SHELF_SIDE_PADDING * 2;
-             var shelfY:int = actionY - CONNECT_SHELF_OVERLAP;
-             var shelfHeight:int = ch - shelfY + CONNECT_SHELF_BOTTOM_OVERFLOW;
-             var shelfGraphics:Graphics = this._connectActionShelf.graphics;
-             shelfGraphics.clear();
-             shelfGraphics.lineStyle(1,0x197A85,0.65,true);
-             shelfGraphics.beginFill(0x193636,0.82);
-             shelfGraphics.drawRoundRect((cw - shelfWidth) * 0.5,shelfY,shelfWidth,shelfHeight,12,12);
-             shelfGraphics.endFill();
-             this._connectActionShelf.visible = true;
-         }
+         var shelfWidth:int = CONNECT_ACTION_WIDTH * 2 + CONNECT_ACTION_GAP + CONNECT_SHELF_SIDE_PADDING * 2;
+         var shelfY:int = actionY - CONNECT_SHELF_OVERLAP;
+         var shelfHeight:int = ch - shelfY + CONNECT_SHELF_BOTTOM_OVERFLOW;
+         var shelfGraphics:Graphics = this._connectActionShelf.graphics;
+         shelfGraphics.clear();
+         shelfGraphics.lineStyle(1,0x197A85,0.65,true);
+         shelfGraphics.beginFill(0x193636,0.82);
+         shelfGraphics.drawRoundRect((cw - shelfWidth) * 0.5,shelfY,shelfWidth,shelfHeight,12,12);
+         shelfGraphics.endFill();
+         this._connectActionShelf.visible = true;
       }
 
       private function showHost() : void
